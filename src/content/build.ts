@@ -1,6 +1,6 @@
 import type { BasePayload } from "payload";
 import { siteConfig } from "./config";
-import type { Article, Content, Crop, ImageRef, Product, SiteConfig } from "./types";
+import type { Article, Book, Content, Crop, ImageRef, Product, SiteConfig } from "./types";
 
 type Doc = Record<string, unknown>;
 
@@ -73,17 +73,19 @@ const globalSlugs = [
   "contact",
   "shopSettings",
   "checkout",
+  "bookstore",
 ] as const;
 
 /** Reads every published global, product and article, ready for the pages. */
 export async function buildContent(payload: BasePayload): Promise<Content> {
-  const [globals, products, articles, policies] = await Promise.all([
+  const [globals, products, articles, policies, books] = await Promise.all([
     Promise.all(globalSlugs.map((slug) => payload.findGlobal({ slug, depth: 1, draft: false }))),
     payload.find({ collection: "products", where: { _status: { equals: "published" } }, sort: "_order", depth: 1, limit: 200, pagination: false }),
     payload.find({ collection: "articles", where: { _status: { equals: "published" } }, sort: "_order", depth: 1, limit: 200, pagination: false }),
     payload.find({ collection: "policies", where: { _status: { equals: "published" } }, sort: "_order", depth: 0, limit: 50, pagination: false }),
+    payload.find({ collection: "books", where: { _status: { equals: "published" } }, sort: "_order", depth: 1, limit: 50, pagination: false }),
   ]);
-  const [settings, navigation, home, collection, traditional, styleGuide, world, store, ordering, contact, shopSettings, checkout] =
+  const [settings, navigation, home, collection, traditional, styleGuide, world, store, ordering, contact, shopSettings, checkout, bookstore] =
     globals.map((doc) => normalize(doc) as Doc);
   const shop = {
     open: shopSettings.status === "open",
@@ -144,6 +146,22 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
     shop,
     checkout: checkout as unknown as Content["checkout"],
     policies: policies.docs.map((doc) => normalize(doc) as unknown as Content["policies"][number]),
+    books: books.docs.map((doc) => {
+      // The PDF stays private: pages only learn whether one is attached.
+      const { price, file, articles: shownOn, onSale, ...book } = doc;
+      const forSale = onSale === true && Boolean(file);
+      const visible = typeof price === "number" && price > 0 && (forSale || site.showPrices);
+      return {
+        description: [],
+        contents: [],
+        details: [],
+        ...(normalize(book) as Doc),
+        onSale: forSale,
+        articles: (shownOn ?? []).map((article) => (typeof article === "object" ? article.slug : undefined)).filter((slug): slug is string => Boolean(slug)),
+        ...(visible ? { price: { amount: price, currency: "NGN" } } : {}),
+      } as unknown as Book;
+    }),
+    bookstore: bookstore as unknown as Content["bookstore"],
   };
 }
 

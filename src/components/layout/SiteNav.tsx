@@ -136,7 +136,8 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
               Menu
             </button>
             <nav aria-label="Main" className="hidden xl:block">
-              <ul className="flex items-center gap-7">
+              {/* Five links fill the space before the logo at 1280px, so they sit closer until 2xl. */}
+              <ul className="flex items-center gap-5 2xl:gap-7">
                 {menuLinks.map((link) => (
                   <li key={link.href}>
                     <Link

@@ -41,6 +41,11 @@
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "website-cache"
+    },
+    // The ebooks' PDFs. Private: no public domain, read only through download links.
+    {
+      "binding": "BOOKS",
+      "bucket_name": "website-books"
     }
   ],
   // Order emails, through Cloudflare Email Sending (the domain is onboarded in the dashboard).

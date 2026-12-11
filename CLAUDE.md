@@ -50,6 +50,24 @@ here. This site has no dark mode, no backend and no dashboard.
   (`ThumbsUp`, CSS only: it draws itself, then loops a jiggle and a gap running round the line), says the details went to the buyer's email, lists the order, and
   ends with a pine Go to home page button. It never leaves on its own: the brand removed an earlier 8-second redirect.
   Paystack adds `trxref` and `reference` to the return address, so the site's callback carries none.
+- The bookstore (`/bookstore`, in the menu after Articles) sells the ebook *Dress Classy Without
+  Guessing* (₦10,000) on its own `onSale` switch, not Shop settings' status. Books, Book files and
+  Ebook orders live under Shop; the page shows the first published book, and articles a book lists
+  under `articles` (the RISE article) end with its card. Buyers give first and last name and email
+  (`BuyBook`); `POST /api/bookstore/checkout` records an ebook order (`JB-BK-…`) and goes to Paystack,
+  which returns to `/bookstore/complete`; `finalizeBookOrder` (`src/store/books.ts`) claims it once,
+  gives it a random download token and emails the link and invoice (`sendBookEmails`). The webhook
+  routes `JB-BK-` references there. `/api/books` is the collection's own API, so endpoints live under
+  `/api/bookstore`.
+- The PDF is never emailed (Cloudflare Email Sending caps a message at 5 MiB; the book is 15 MB) and
+  never committed (the repo is public): it is uploaded in the admin to the private R2 bucket
+  `website-books` (`BOOKS`, no public domain, reached through `config.custom.books`). Each order's
+  link stops working `link.minutes` (10) after its first download, as the user asked, so it cannot be
+  shared; the email, the paid page and the download page say so. The email links to
+  `/bookstore/download/[token]`, a page whose button posts to `/api/bookstore/download/:token`, so mail
+  scanners and prefetching never start the clock; the first post stamps `first_download_at` once.
+  Expired, unknown or turned-off links land on `/bookstore/link-expired`. Admins send a fresh link
+  (new token) with an order's **Send a new download link**.
 - Policies live in Payload at `/policies/[slug]`. One page, Policies (`/policies/store`), covers
   ordering, payment, delivery, cancellations, returns and privacy; it is linked from the footer's
   Company column after Contact (in Navigation) and from "policies" in the checkout's agreement.
@@ -142,7 +160,7 @@ here. This site has no dark mode, no backend and no dashboard.
   with no dock; from `xl` the menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the dock (soft shadow) and the home hero card (rounded
   corners) break the square, shadow-free rule.
 - The menu (phones up to `xl`) is a full-screen carbon overlay with linen logo and items, centred both
-  ways: About Us, Learn RISE, Articles, Orders and Enquiries (`menuLinks`), then a bronze Shop Now
+  ways: About Us, Learn RISE, Articles, Bookstore, Orders and Enquiries (`menuLinks`), then a bronze Shop Now
   button with carbon text, and nothing under it (the brand removed the social icons). While it
   is open the page's edges and theme colour turn carbon so the browser's bars match (iOS Safari keeps
   its top strip linen).

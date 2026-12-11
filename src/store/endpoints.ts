@@ -1,4 +1,5 @@
 import type { Endpoint } from "payload";
+import { finalizeBookOrder, isBookReference, serveDownload, startBookCheckout, validateBook } from "./books";
 import { CheckoutError, finalizeOrder, getShop, startCheckout, validate } from "./checkout";
 import { isValidSignature } from "./paystack";
 
@@ -52,13 +53,51 @@ export const paystackWebhookEndpoint: Endpoint = {
     const event = JSON.parse(raw) as { event?: string; data?: { reference?: string } };
     if (event.event === "charge.success" && event.data?.reference) {
       try {
-        const outcome = await finalizeOrder(req.payload, event.data.reference);
-        req.payload.logger.info({ msg: `Paystack webhook: order ${event.data.reference} is ${outcome.status}` });
+        const { reference } = event.data;
+        const outcome = await (isBookReference(reference) ? finalizeBookOrder : finalizeOrder)(req.payload, reference);
+        req.payload.logger.info({ msg: `Paystack webhook: order ${reference} is ${outcome.status}` });
       } catch (error) {
         req.payload.logger.error({ msg: "Paystack webhook failed", err: error });
         return Response.json({ message: "Try again" }, { status: 500 });
       }
     }
     return Response.json({ received: true });
+  },
+};
+
+/** POST /api/bookstore/checkout: records an ebook order and answers with Paystack's payment page. */
+export const bookCheckoutEndpoint: Endpoint = {
+  path: "/bookstore/checkout",
+  method: "post",
+  handler: async (req) => {
+    try {
+      const input = validateBook(((await req.json?.().catch(() => null)) ?? {}) as Record<string, unknown>);
+      const origin = returnOrigin(req.url, req.headers.get("origin"));
+      const { reference, authorizationUrl } = await startBookCheckout(req.payload, input, origin, req.user?.role === "admin");
+      return Response.json({ reference, authorizationUrl });
+    } catch (error) {
+      if (error instanceof CheckoutError) {
+        return Response.json({ code: error.code, message: error.message, field: error.field }, { status: 400 });
+      }
+      req.payload.logger.error({ msg: "Ebook checkout failed", err: error });
+      return Response.json({ code: "error", message: "Something went wrong. Please try again." }, { status: 500 });
+    }
+  },
+};
+
+/** POST /api/bookstore/download/:token: an ebook order's PDF, while its link is still valid. */
+export const bookDownloadEndpoint: Endpoint = {
+  path: "/bookstore/download/:token",
+  method: "post",
+  handler: async (req) => {
+    const token = typeof req.routeParams?.token === "string" ? req.routeParams.token : "";
+    const origin = new URL(req.url ?? "https://byjoshuablack.com").origin;
+    const bucket = (req.payload.config.custom as { books?: R2Bucket } | undefined)?.books;
+    try {
+      return await serveDownload(req.payload, token, origin, bucket);
+    } catch (error) {
+      req.payload.logger.error({ msg: "Ebook download failed", err: error });
+      return new Response("Something went wrong. Please try the link again in a moment.", { status: 500 });
+    }
   },
 };

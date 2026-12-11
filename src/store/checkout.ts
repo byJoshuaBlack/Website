@@ -1,7 +1,7 @@
 import type { BasePayload } from "payload";
 import type { Order, Product, ShopSetting } from "@/payload-types";
 import { sendOrderEmails } from "./email";
-import { initializePayment, verifyPayment } from "./paystack";
+import { initializePayment, verifyPayment, type Verification } from "./paystack";
 import { isValidEmail, toInternational } from "./phone";
 import { isNigerianState } from "./states";
 
@@ -90,7 +90,7 @@ export async function quote(payload: BasePayload, shop: ShopSetting, input: Pick
   return { lines, subtotal, zone: zone.name, deliveryFee: zone.fee, total: subtotal + zone.fee };
 }
 
-const clean = (value: unknown, max: number) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "");
+export const clean = (value: unknown, max: number) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "");
 
 export function validate(raw: Record<string, unknown>): CheckoutInput {
   const items = Array.isArray(raw.items) ? (raw.items as unknown[]).slice(0, 10) : [];
@@ -121,9 +121,9 @@ export function validate(raw: Record<string, unknown>): CheckoutInput {
   return input;
 }
 
-function newReference(): string {
+export function newReference(prefix = "JB"): string {
   const random = crypto.getRandomValues(new Uint8Array(5));
-  return `JB-${Date.now().toString(36).toUpperCase()}-${Array.from(random, (byte) => byte.toString(36).padStart(2, "0")).join("").toUpperCase()}`;
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Array.from(random, (byte) => byte.toString(36).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
 /** Records the order as awaiting payment and returns Paystack's payment page for it. */
@@ -171,6 +171,23 @@ export async function startCheckout(payload: BasePayload, input: CheckoutInput, 
 
 export type Outcome = { status: "paid" | "pending" | "failed" | "missing"; order?: Order };
 
+export const d1 = (payload: BasePayload) => (payload.db as unknown as { client: D1Database }).client;
+
+type Check = { status: "paid"; payment: Verification } | { status: "failed" } | { status: "pending" };
+
+/** Asks Paystack about a payment; a paid one must match the expected naira amount exactly. */
+export async function checkPayment(payload: BasePayload, reference: string, total: number): Promise<Check> {
+  const payment = await verifyPayment(reference);
+  if (payment.status !== "success") {
+    return ["failed", "abandoned", "reversed"].includes(payment.status) ? { status: "failed" } : { status: "pending" };
+  }
+  if (payment.currency !== "NGN" || payment.amount !== Math.round(total * 100)) {
+    payload.logger.error({ msg: `Payment ${reference}: Paystack amount ${payment.amount} ${payment.currency} does not match ${total} NGN` });
+    return { status: "pending" };
+  }
+  return { status: "paid", payment };
+}
+
 /**
  * Confirms a payment with Paystack and, the first time only, marks the order paid, lowers stock and
  * sends the emails. The return page and the webhook both call it; D1 has no transactions, so the
@@ -188,25 +205,18 @@ export async function finalizeOrder(payload: BasePayload, reference: string): Pr
   if (!order) return { status: "missing" };
   if (order.status === "paid") return { status: "paid", order };
 
-  const payment = await verifyPayment(reference);
-  const db = (payload.db as unknown as { client: D1Database }).client;
+  const db = d1(payload);
   const now = new Date().toISOString();
-
-  if (payment.status !== "success") {
-    if (["failed", "abandoned", "reversed"].includes(payment.status)) {
-      await db
-        .prepare("UPDATE orders SET status = 'failed', updated_at = ? WHERE reference = ? AND status = 'awaiting'")
-        .bind(now, reference)
-        .run();
-      return { status: "failed", order: { ...order, status: "failed" } };
-    }
-    return { status: "pending", order };
+  const check = await checkPayment(payload, reference, order.total);
+  if (check.status === "failed") {
+    await db
+      .prepare("UPDATE orders SET status = 'failed', updated_at = ? WHERE reference = ? AND status = 'awaiting'")
+      .bind(now, reference)
+      .run();
+    return { status: "failed", order: { ...order, status: "failed" } };
   }
-
-  if (payment.currency !== "NGN" || payment.amount !== Math.round(order.total * 100)) {
-    payload.logger.error({ msg: `Order ${reference}: Paystack amount ${payment.amount} ${payment.currency} does not match ${order.total} NGN` });
-    return { status: "pending", order };
-  }
+  if (check.status === "pending") return { status: "pending", order };
+  const { payment } = check;
 
   const claim = await db
     .prepare(

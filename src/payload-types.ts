@@ -73,6 +73,9 @@ export interface Config {
     orders: Order;
     stock: Stock;
     policies: Policy;
+    books: Book;
+    bookFiles: BookFile;
+    bookOrders: BookOrder;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -87,6 +90,9 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     stock: StockSelect<false> | StockSelect<true>;
     policies: PoliciesSelect<false> | PoliciesSelect<true>;
+    books: BooksSelect<false> | BooksSelect<true>;
+    bookFiles: BookFilesSelect<false> | BookFilesSelect<true>;
+    bookOrders: BookOrdersSelect<false> | BookOrdersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -110,6 +116,7 @@ export interface Config {
     contact: Contact;
     shopSettings: ShopSetting;
     checkout: Checkout;
+    bookstore: Bookstore;
   };
   globalsSelect: {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
@@ -124,6 +131,7 @@ export interface Config {
     contact: ContactSelect<false> | ContactSelect<true>;
     shopSettings: ShopSettingsSelect<false> | ShopSettingsSelect<true>;
     checkout: CheckoutSelect<false> | CheckoutSelect<true>;
+    bookstore: BookstoreSelect<false> | BookstoreSelect<true>;
   };
   locale: null;
   widgets: {
@@ -559,6 +567,152 @@ export interface Policy {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Ebooks sold at /bookstore. The PDF itself lives under Book files, which visitors never see.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books".
+ */
+export interface Book {
+  id: number;
+  _order?: string | null;
+  title: string;
+  slug: string;
+  subtitle?: string | null;
+  summary: string;
+  description?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * One line per chapter or part.
+   */
+  contents?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  details?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  cover: {
+    image: number | Media;
+    /**
+     * Leave empty to use the photo's own description.
+     */
+    alt?: string | null;
+    /**
+     * Optional. x and y are the point to keep in view, in percent of the photo's width and height (0 to 100).
+     */
+    crop?: {
+      x?: number | null;
+      y?: number | null;
+      /**
+       * 1 to 2. Needs x and y.
+       */
+      zoom?: number | null;
+      /**
+       * Trim above the subject, in percent. Replaces y.
+       */
+      top?: number | null;
+    };
+  };
+  /**
+   * In naira, whole numbers.
+   */
+  price?: number | null;
+  /**
+   * Shows the order form. Needs a price and a PDF. Admins can always test it.
+   */
+  onSale?: boolean | null;
+  /**
+   * Upload it under Shop → Book files first. Buyers get a private download link.
+   */
+  file?: (number | null) | BookFile;
+  /**
+   * These articles end with a card for the book.
+   */
+  articles?: (number | Article)[] | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The ebooks' PDFs. Private: only signed-in admins and buyers' download links reach them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookFiles".
+ */
+export interface BookFile {
+  id: number;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Ebooks bought at /bookstore. Each order has its own download link, which expires soon after its first download.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookOrders".
+ */
+export interface BookOrder {
+  id: number;
+  /**
+   * Save to email the buyer a fresh link. Their old link stops working.
+   */
+  resendLink?: boolean | null;
+  /**
+   * Stops this order's link from working, such as after a refund.
+   */
+  linkDisabled?: boolean | null;
+  reference: string;
+  status: 'awaiting' | 'paid' | 'failed' | 'cancelled';
+  book: number | Book;
+  title: string;
+  /**
+   * Naira.
+   */
+  price: number;
+  firstName: string;
+  lastName: string;
+  customerName: string;
+  email: string;
+  /**
+   * Times the PDF was downloaded.
+   */
+  downloads?: number | null;
+  /**
+   * The link expires a few minutes after this.
+   */
+  firstDownloadAt?: string | null;
+  downloadToken?: string | null;
+  payment?: {
+    channel?: string | null;
+    paidAt?: string | null;
+    amount?: number | null;
+  };
+  /**
+   * Whether the confirmation and alert emails went out.
+   */
+  emailsSent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -632,6 +786,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'policies';
         value: number | Policy;
+      } | null)
+    | ({
+        relationTo: 'books';
+        value: number | Book;
+      } | null)
+    | ({
+        relationTo: 'bookFiles';
+        value: number | BookFile;
+      } | null)
+    | ({
+        relationTo: 'bookOrders';
+        value: number | BookOrder;
       } | null)
     | ({
         relationTo: 'users';
@@ -993,6 +1159,104 @@ export interface PoliciesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books_select".
+ */
+export interface BooksSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  slug?: T;
+  subtitle?: T;
+  summary?: T;
+  description?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  contents?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  details?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  cover?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        crop?:
+          | T
+          | {
+              x?: T;
+              y?: T;
+              zoom?: T;
+              top?: T;
+            };
+      };
+  price?: T;
+  onSale?: T;
+  file?: T;
+  articles?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookFiles_select".
+ */
+export interface BookFilesSelect<T extends boolean = true> {
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookOrders_select".
+ */
+export interface BookOrdersSelect<T extends boolean = true> {
+  resendLink?: T;
+  linkDisabled?: T;
+  reference?: T;
+  status?: T;
+  book?: T;
+  title?: T;
+  price?: T;
+  firstName?: T;
+  lastName?: T;
+  customerName?: T;
+  email?: T;
+  downloads?: T;
+  firstDownloadAt?: T;
+  downloadToken?: T;
+  payment?:
+    | T
+    | {
+        channel?: T;
+        paidAt?: T;
+        amount?: T;
+      };
+  emailsSent?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1917,6 +2181,54 @@ export interface Checkout {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookstore".
+ */
+export interface Bookstore {
+  id: number;
+  page: {
+    title: string;
+    /**
+     * Such as "Ebook (PDF)".
+     */
+    format: string;
+    formTitle: string;
+    payLabel: string;
+    offSale: string;
+    formNote?: string | null;
+    contentsTitle: string;
+    detailsTitle: string;
+    orderingTitle: string;
+    ordering: string;
+    cardLink: string;
+  };
+  link: {
+    minutes: number;
+    /**
+     * Under every download button and in the email. {minutes} becomes the number above.
+     */
+    expiryNote: string;
+    expiredTitle: string;
+    expiredText: string;
+  };
+  complete: {
+    /**
+     * {email} becomes the buyer's address. The title and other states come from Checkout.
+     */
+    paidText: string;
+    downloadLabel: string;
+  };
+  email: {
+    subject: string;
+    intro: string;
+    newLinkIntro: string;
+    closing: string;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -2538,6 +2850,53 @@ export interface CheckoutSelect<T extends boolean = true> {
         closing?: T;
         estimateLabel?: T;
         invoiceNote?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookstore_select".
+ */
+export interface BookstoreSelect<T extends boolean = true> {
+  page?:
+    | T
+    | {
+        title?: T;
+        format?: T;
+        formTitle?: T;
+        payLabel?: T;
+        offSale?: T;
+        formNote?: T;
+        contentsTitle?: T;
+        detailsTitle?: T;
+        orderingTitle?: T;
+        ordering?: T;
+        cardLink?: T;
+      };
+  link?:
+    | T
+    | {
+        minutes?: T;
+        expiryNote?: T;
+        expiredTitle?: T;
+        expiredText?: T;
+      };
+  complete?:
+    | T
+    | {
+        paidText?: T;
+        downloadLabel?: T;
+      };
+  email?:
+    | T
+    | {
+        subject?: T;
+        intro?: T;
+        newLinkIntro?: T;
+        closing?: T;
       };
   _status?: T;
   updatedAt?: T;

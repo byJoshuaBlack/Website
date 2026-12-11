@@ -1,6 +1,6 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, setCharacterSpacing, type PDFFont } from "pdf-lib";
-import type { Order } from "@/payload-types";
+import type { BookOrder, Order } from "@/payload-types";
 import { formatPrice } from "@/lib/format";
 import { interRegular, logo as logoPng, logoSize, tuskerMedium } from "@/store/invoice-assets";
 
@@ -15,11 +15,55 @@ const PAGE = { width: 595.28, height: 841.89 };
 const MARGIN = 56;
 const RIGHT = PAGE.width - MARGIN;
 
+/** What an invoice shows of an order, whether it is a delivered box or an ebook. */
+export type InvoiceOrder = {
+  reference: string;
+  paidAt?: string | null;
+  channel?: string | null;
+  customerName: string;
+  email: string;
+  /** Lines under the email, such as the phone and the delivery address. */
+  contact: string[];
+  items: { name: string; quantity: number; unitPrice: number }[];
+  /** Lines between the items and the total, such as the subtotal and delivery. */
+  charges: [label: string, value: string][];
+  total: number;
+};
+
+export function invoiceForOrder(order: Order, included: string): InvoiceOrder {
+  return {
+    reference: order.reference,
+    paidAt: order.payment?.paidAt,
+    channel: order.payment?.channel,
+    customerName: order.customerName,
+    email: order.email,
+    contact: [order.phone, `${order.address}, ${order.city}, ${order.state}`],
+    items: order.items,
+    charges: [
+      ["Subtotal", naira(order.subtotal)],
+      [`Delivery (${order.zone})`, order.deliveryFee === 0 ? included : naira(order.deliveryFee)],
+    ],
+    total: order.total,
+  };
+}
+
+export function invoiceForBookOrder(order: BookOrder, format: string): InvoiceOrder {
+  return {
+    reference: order.reference,
+    paidAt: order.payment?.paidAt,
+    channel: order.payment?.channel,
+    customerName: order.customerName,
+    email: order.email,
+    contact: [],
+    items: [{ name: `${order.title}, ${format}`, quantity: 1, unitPrice: order.price }],
+    charges: [],
+    total: order.price,
+  };
+}
+
 export type InvoiceDetails = {
-  order: Order;
+  order: InvoiceOrder;
   business: { name: string; registration: string; email?: string; website: string };
-  /** What a ₦0 delivery reads as, such as "Included". */
-  included: string;
   /** The zone's delivery time, when it has one. */
   estimate?: string;
 };
@@ -34,13 +78,13 @@ const day = (iso?: string | null) =>
 // The fonts are set glyph by glyph, so a tone mark that has no joined-up letter of its own is dropped.
 const tidy = (value: string) => value.normalize("NFC").replace(/\p{M}/gu, "");
 
-export const invoiceFileName = (order: Order) => `Joshua-Black-invoice-${order.reference}.pdf`;
+export const invoiceFileName = (order: Pick<Order, "reference">) => `Joshua-Black-invoice-${order.reference}.pdf`;
 
 /**
  * A paid order's invoice as a one-page PDF in the brand's type: the pine logo, Tusker Grotesk headings
  * and Inter text, carbon and pine on linen. Positions are in points from the page's top-left corner.
  */
-export async function buildInvoice({ order, business, included, estimate }: InvoiceDetails): Promise<Uint8Array> {
+export async function buildInvoice({ order, business, estimate }: InvoiceDetails): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const inter = await pdf.embedFont(interRegular);
@@ -99,14 +143,14 @@ export async function buildInvoice({ order, business, included, estimate }: Invo
   heading(middle, 152, "Invoice number");
   text(middle, 171, order.reference);
   heading(middle, 197, "Date paid");
-  text(middle, 216, day(order.payment?.paidAt));
+  text(middle, 216, day(order.paidAt));
 
   heading(MARGIN, 264, "Billed to");
-  const address = wrap(`${order.address}, ${order.city}, ${order.state}`, middle - MARGIN - 24);
-  const billedEnd = rows(MARGIN, 283, [order.customerName, order.email, order.phone, ...address]);
+  const contact = order.contact.flatMap((line) => wrap(line, middle - MARGIN - 24));
+  const billedEnd = rows(MARGIN, 283, [order.customerName, order.email, ...contact]);
 
   heading(middle, 264, "Payment");
-  const channel = order.payment?.channel ? ` (${order.payment.channel.replaceAll("_", " ")})` : "";
+  const channel = order.channel ? ` (${order.channel.replaceAll("_", " ")})` : "";
   let detailsEnd = rows(middle, 283, [`Paystack${channel}`]);
   if (estimate) {
     heading(middle, detailsEnd + 11, "Estimated delivery");
@@ -132,16 +176,15 @@ export async function buildInvoice({ order, business, included, estimate }: Invo
     rule(MARGIN, RIGHT, y);
   }
 
-  for (const [name, value] of [
-    ["Subtotal", naira(order.subtotal)],
-    [`Delivery (${order.zone})`, order.deliveryFee === 0 ? included : naira(order.deliveryFee)],
-  ]) {
+  for (const [name, value] of order.charges) {
     y += 21;
-    text(columns.quantity, y, name!, { color: MUTE });
-    text(RIGHT, y, value!, { align: "right" });
+    text(columns.quantity, y, name, { color: MUTE });
+    text(RIGHT, y, value, { align: "right" });
   }
-  y += 13;
-  rule(columns.quantity, RIGHT, y, CARBON, 0.75);
+  if (order.charges.length > 0) {
+    y += 13;
+    rule(columns.quantity, RIGHT, y, CARBON, 0.75);
+  }
   y += 28;
   text(columns.quantity, y, "Total paid", { size: 14 });
   text(RIGHT, y, naira(order.total), { size: 14, align: "right" });

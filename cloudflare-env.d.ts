@@ -12,6 +12,7 @@ interface __BaseEnv_CloudflareEnv {
 	PAYSTACK_SECRET_KEY: string;
 	PAYSTACK_API_URL: string;
 	NEXT_INC_CACHE_R2_BUCKET?: R2Bucket;
+	BOOKS?: R2Bucket;
 	NEXT_TAG_CACHE_D1?: D1Database;
 	EMAIL?: SendEmail;
 	IMAGES?: ImagesBinding;

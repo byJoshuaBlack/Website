@@ -506,6 +506,78 @@ const Checkout = page(
   "Shop",
 );
 
+const Bookstore = page(
+  "bookstore",
+  "Bookstore",
+  [
+    group("page", "Book page", [
+      {
+        type: "row",
+        fields: [
+          { name: "title", label: "Page title (for search engines)", type: "text", required: true },
+          { name: "format", label: "Beside the price", type: "text", required: true, admin: { description: "Such as \"Ebook (PDF)\"." } },
+        ],
+      },
+      {
+        type: "row",
+        fields: [
+          { name: "formTitle", label: "Above the form", type: "text", required: true },
+          { name: "payLabel", label: "Pay button", type: "text", required: true },
+          { name: "offSale", label: "When the book is not on sale", type: "text", required: true },
+        ],
+      },
+      { name: "formNote", label: "Under the form title", type: "text" },
+      {
+        type: "row",
+        fields: [
+          { name: "contentsTitle", label: "What's inside title", type: "text", required: true },
+          { name: "detailsTitle", label: "Format & delivery title", type: "text", required: true },
+          { name: "orderingTitle", label: "Ordering title", type: "text", required: true },
+        ],
+      },
+      { name: "ordering", type: "textarea", required: true },
+      { name: "cardLink", label: "Link on articles' book card", type: "text", required: true },
+    ]),
+    group("link", "Download link", [
+      {
+        name: "minutes",
+        label: "Minutes the link works after its first download",
+        type: "number",
+        required: true,
+        min: 1,
+        max: 1440,
+        defaultValue: 10,
+      },
+      {
+        name: "expiryNote",
+        label: "Expiry notice",
+        type: "textarea",
+        required: true,
+        admin: { description: "Under every download button and in the email. {minutes} becomes the number above." },
+      },
+      { name: "expiredTitle", label: "Expired page title", type: "text", required: true },
+      { name: "expiredText", label: "Expired page text", type: "textarea", required: true },
+    ]),
+    group("complete", "After payment", [
+      {
+        name: "paidText",
+        type: "textarea",
+        required: true,
+        admin: { description: "{email} becomes the buyer's address. The title and other states come from Checkout." },
+      },
+      { name: "downloadLabel", label: "Download button", type: "text", required: true },
+    ]),
+    group("email", "Ebook email", [
+      { name: "subject", type: "text", required: true },
+      { name: "intro", type: "textarea", required: true },
+      { name: "newLinkIntro", label: "Intro when an admin sends a new link", type: "textarea", required: true },
+      { name: "closing", type: "textarea", required: true },
+    ]),
+  ],
+  undefined,
+  "Shop",
+);
+
 export const globals: GlobalConfig[] = [
   SiteSettings,
   Navigation,
@@ -519,6 +591,7 @@ export const globals: GlobalConfig[] = [
   Contact,
   ShopSettings,
   Checkout,
+  Bookstore,
 ];
 
 // Settings and navigation shape every page, so only admins change them.

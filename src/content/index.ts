@@ -1,5 +1,5 @@
 import { cache } from "react";
-import type { Article, Content, ImageRef, Picture, Product, SearchEntry } from "./types";
+import type { Article, Book, Content, ImageRef, Picture, Product, SearchEntry } from "./types";
 
 export { siteConfig } from "./config";
 
@@ -36,6 +36,16 @@ export function getProduct(content: Content, slug: string): Product | undefined 
 
 export function getArticle(content: Content, slug: string): Article | undefined {
   return content.articles.find((article) => article.slug === slug);
+}
+
+/** The bookstore's book: the first published one, in the admin's order. */
+export function getBook(content: Content): Book | undefined {
+  return content.books[0];
+}
+
+/** Books whose card closes the given article. */
+export function booksForArticle(content: Content, slug: string): Book[] {
+  return content.books.filter((book) => book.articles.includes(slug));
 }
 
 /** The box of ten: the first product of kind "set". */

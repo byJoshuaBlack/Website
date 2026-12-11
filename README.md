@@ -176,6 +176,29 @@ Paystack.
 **Delivery** to Dispatched, then Delivered, with a note such as the courier or tracking number. A
 negative stock means more were sold than were in stock: contact those buyers.
 
+## Run the bookstore
+
+The ebook *Dress Classy Without Guessing* is sold at `/bookstore`, apart from the Pocket Power
+store and its Open/Closed switch. Buyers give their name and email, pay with Paystack, then download
+the PDF on the next page; an email brings the same link and the invoice. The PDF itself is never
+emailed: Cloudflare Email Sending caps a message at 5 MB, and the book is larger.
+
+**Before selling**
+1. Create the private bucket once, before the deploy that brings the bookstore:
+   `npx wrangler r2 bucket create website-books`. Give it no public domain.
+2. In the admin, upload the PDF under **Shop → Book files**, pick it as the book's **PDF** under
+   **Shop → Books**, tick **On sale** and publish. Never commit the PDF: this repository is public.
+3. Signed-in admins can test the form while the book is off sale. Buy one copy with a Paystack test
+   card (or one real copy) and check the email, the download and the invoice.
+4. Ask the brand to cover ebooks in the Policies page (digital goods, personal use, refunds).
+
+**Download links:** each order has its own link, which stops working 10 minutes after its first
+download (**Shop → Bookstore → Download link** sets the minutes and the notice buyers see). The
+email's link opens a page with a Download button, so mail scanners that open links never start the
+clock. To send a buyer a fresh link, tick **Send a new download link** on their order under
+**Shop → Ebook orders** and save; the old link stops working at once. **Turn off the download link**
+stops it without sending another.
+
 ## Before launch
 
 - Set `NEXT_PUBLIC_SITE_URL` to the live address, for example `https://your-domain.com`, in the

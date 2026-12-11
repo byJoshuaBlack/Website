@@ -233,6 +233,40 @@ export type CheckoutContent = {
   email?: { estimateLabel?: string };
 };
 
+export type Book = {
+  slug: string;
+  title: string;
+  subtitle?: string;
+  summary: string;
+  description: string[];
+  contents: string[];
+  details: string[];
+  cover: ImageRef;
+  /** Shown while the book is on sale, or earlier if Site settings asks for prices. */
+  price?: Money;
+  onSale: boolean;
+  /** Slugs of the articles that end with a card for this book. */
+  articles: string[];
+};
+
+export type BookstoreContent = {
+  page: {
+    title: string;
+    format: string;
+    formTitle: string;
+    formNote?: string;
+    payLabel: string;
+    offSale: string;
+    contentsTitle: string;
+    detailsTitle: string;
+    orderingTitle: string;
+    ordering: string;
+    cardLink: string;
+  };
+  link: { minutes: number; expiryNote: string; expiredTitle: string; expiredText: string };
+  complete: { paidText: string; downloadLabel: string };
+};
+
 export type Policy = { slug: string; title: string; summary: string; body: ArticleBlock[] };
 
 /** Everything the site shows, read from Payload in one go. */
@@ -254,4 +288,6 @@ export type Content = {
   shop: ShopContent;
   checkout: CheckoutContent;
   policies: Policy[];
+  books: Book[];
+  bookstore: BookstoreContent;
 };
