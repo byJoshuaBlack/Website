@@ -696,7 +696,7 @@ export interface BookOrder {
    */
   downloads?: number | null;
   /**
-   * The link expires a few minutes after this.
+   * The link stops working a set time after this (Shop → Bookstore).
    */
   firstDownloadAt?: string | null;
   downloadToken?: string | null;
@@ -2202,12 +2202,16 @@ export interface Bookstore {
     cardLink: string;
   };
   link: {
-    minutes: number;
+    hours: number;
+    minutes?: number | null;
     /**
-     * Under every download button and in the email. {minutes} becomes the number above.
+     * Under every download button and in the email. {hours} becomes the time above, such as 24 hours.
      */
     expiryNote: string;
     expiredTitle: string;
+    /**
+     * {hours} becomes the time above.
+     */
     expiredText: string;
   };
   complete: {
@@ -2879,6 +2883,7 @@ export interface BookstoreSelect<T extends boolean = true> {
   link?:
     | T
     | {
+        hours?: T;
         minutes?: T;
         expiryNote?: T;
         expiredTitle?: T;

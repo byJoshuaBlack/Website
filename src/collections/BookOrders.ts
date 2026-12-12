@@ -105,7 +105,7 @@ export const BookOrders: CollectionConfig = {
             name: "firstDownloadAt",
             label: "First downloaded",
             type: "date",
-            admin: { date: { pickerAppearance: "dayAndTime" }, description: "The link expires a few minutes after this." },
+            admin: { date: { pickerAppearance: "dayAndTime" }, description: "The link stops working a set time after this (Shop → Bookstore)." },
           },
         ],
       },

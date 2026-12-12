@@ -192,8 +192,9 @@ emailed: Cloudflare Email Sending caps a message at 5 MB, and the book is larger
    card (or one real copy) and check the email, the download and the invoice.
 4. Ask the brand to cover ebooks in the Policies page (digital goods, personal use, refunds).
 
-**Download links:** each order has its own link, which stops working 10 minutes after its first
-download (**Shop → Bookstore → Download link** sets the minutes and the notice buyers see). The
+**Download links:** each order has its own link, which stops working 24 hours after its first
+download, long enough to fetch the ebook on another device (**Shop → Bookstore → Download link** sets
+the hours and the notice buyers see). The
 email's link opens a page with a Download button, so mail scanners that open links never start the
 clock. To send a buyer a fresh link, tick **Send a new download link** on their order under
 **Shop → Ebook orders** and save; the old link stops working at once. **Turn off the download link**

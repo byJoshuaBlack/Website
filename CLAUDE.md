@@ -62,8 +62,9 @@ here. This site has no dark mode, no backend and no dashboard.
 - The PDF is never emailed (Cloudflare Email Sending caps a message at 5 MiB; the book is 15 MB) and
   never committed (the repo is public): it is uploaded in the admin to the private R2 bucket
   `website-books` (`BOOKS`, no public domain, reached through `config.custom.books`). Each order's
-  link stops working `link.minutes` (10) after its first download, as the user asked, so it cannot be
-  shared; the email, the paid page and the download page say so. The email links to
+  link stops working `link.hours` (24) after its first download, so it cannot be shared but the buyer can
+  fetch the book on another device (the brand moved it from 10 minutes); the email, the paid page and
+  the download page say so. `link.minutes` is the old, hidden field. The email links to
   `/bookstore/download/[token]`, a page whose button posts to `/api/bookstore/download/:token`, so mail
   scanners and prefetching never start the clock; the first post stamps `first_download_at` once.
   Expired, unknown or turned-off links land on `/bookstore/link-expired`. Admins send a fresh link

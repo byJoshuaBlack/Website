@@ -540,23 +540,31 @@ const Bookstore = page(
     ]),
     group("link", "Download link", [
       {
-        name: "minutes",
-        label: "Minutes the link works after its first download",
+        name: "hours",
+        label: "Hours the link works after its first download",
         type: "number",
         required: true,
         min: 1,
-        max: 1440,
-        defaultValue: 10,
+        max: 720,
+        defaultValue: 24,
       },
+      // Replaced by hours; kept so the column stays.
+      { name: "minutes", type: "number", defaultValue: 10, admin: { hidden: true } },
       {
         name: "expiryNote",
         label: "Expiry notice",
         type: "textarea",
         required: true,
-        admin: { description: "Under every download button and in the email. {minutes} becomes the number above." },
+        admin: { description: "Under every download button and in the email. {hours} becomes the time above, such as 24 hours." },
       },
       { name: "expiredTitle", label: "Expired page title", type: "text", required: true },
-      { name: "expiredText", label: "Expired page text", type: "textarea", required: true },
+      {
+        name: "expiredText",
+        label: "Expired page text",
+        type: "textarea",
+        required: true,
+        admin: { description: "{hours} becomes the time above." },
+      },
     ]),
     group("complete", "After payment", [
       {

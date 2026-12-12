@@ -5,5 +5,10 @@ import type { Bookstore } from "@/payload-types";
 export const downloadPagePath = (token: string) => `/bookstore/download/${token}`;
 export const downloadApiPath = (token: string) => `/api/bookstore/download/${token}`;
 
-/** The notice under every download button, with the link's lifetime filled in. */
-export const expiryNote = (store: Pick<Bookstore, "link">) => store.link.expiryNote.replaceAll("{minutes}", String(store.link.minutes));
+const hours = (n: number) => `${n} ${n === 1 ? "hour" : "hours"}`;
+
+/** Fills in the link's lifetime, such as "24 hours", wherever the copy says {hours}. */
+export const withHours = (text: string, store: { link: Pick<Bookstore["link"], "hours"> }) => text.replaceAll("{hours}", hours(store.link.hours));
+
+/** The notice under every download button. */
+export const expiryNote = (store: { link: Pick<Bookstore["link"], "hours" | "expiryNote"> }) => withHours(store.link.expiryNote, store);

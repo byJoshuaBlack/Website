@@ -13,6 +13,8 @@ import * as migration_20261112_101454_order_alert_addresses from './20261112_101
 import * as migration_20261112_120000_checkout_labels from './20261112_120000_checkout_labels';
 import * as migration_20261211_181038_bookstore from './20261211_181038_bookstore';
 import * as migration_20261211_181100_bookstore_content from './20261211_181100_bookstore_content';
+import * as migration_20261211_191609_bookstore_link_hours from './20261211_191609_bookstore_link_hours';
+import * as migration_20261211_191700_bookstore_link_copy from './20261211_191700_bookstore_link_copy';
 
 export const migrations = [
   {
@@ -89,5 +91,15 @@ export const migrations = [
     up: migration_20261211_181100_bookstore_content.up,
     down: migration_20261211_181100_bookstore_content.down,
     name: '20261211_181100_bookstore_content',
+  },
+  {
+    up: migration_20261211_191609_bookstore_link_hours.up,
+    down: migration_20261211_191609_bookstore_link_hours.down,
+    name: '20261211_191609_bookstore_link_hours',
+  },
+  {
+    up: migration_20261211_191700_bookstore_link_copy.up,
+    down: migration_20261211_191700_bookstore_link_copy.down,
+    name: '20261211_191700_bookstore_link_copy',
   },
 ];

@@ -263,7 +263,7 @@ export type BookstoreContent = {
     ordering: string;
     cardLink: string;
   };
-  link: { minutes: number; expiryNote: string; expiredTitle: string; expiredText: string };
+  link: { hours: number; expiryNote: string; expiredTitle: string; expiredText: string };
   complete: { paidText: string; downloadLabel: string };
 };
 

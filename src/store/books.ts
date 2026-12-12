@@ -136,7 +136,9 @@ export async function finalizeBookOrder(payload: BasePayload, reference: string)
 
 const fileName = (title: string) => `${title.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}.pdf`;
 
-export type LinkState = { status: "valid"; order: BookOrder; minutes: number } | { status: "expired" };
+const HOUR = 3_600_000;
+
+export type LinkState = { status: "valid"; order: BookOrder; hours: number } | { status: "expired" };
 
 /** Whether a download link still works, without starting its clock. */
 export async function findLink(payload: BasePayload, token: string, now = new Date()): Promise<LinkState> {
@@ -152,12 +154,12 @@ export async function findLink(payload: BasePayload, token: string, now = new Da
   if (!order || order.status !== "paid" || order.linkDisabled) return { status: "expired" };
   const store = await payload.findGlobal({ slug: "bookstore", depth: 0 });
   const started = order.firstDownloadAt ? new Date(order.firstDownloadAt).getTime() : now.getTime();
-  if (now.getTime() - started > store.link.minutes * 60_000) return { status: "expired" };
-  return { status: "valid", order, minutes: store.link.minutes };
+  if (now.getTime() - started > store.link.hours * HOUR) return { status: "expired" };
+  return { status: "valid", order, hours: store.link.hours };
 }
 
 /**
- * Serves an order's PDF from the private bucket. The link works until a few minutes after its first
+ * Serves an order's PDF from the private bucket. The link works for a set number of hours after its first
  * download; the first download starts that clock in one conditional UPDATE, so it starts only once.
  */
 export async function serveDownload(payload: BasePayload, token: string, origin: string, bucket: R2Bucket | undefined): Promise<Response> {
@@ -175,7 +177,7 @@ export async function serveDownload(payload: BasePayload, token: string, origin:
   // Another request may have started the clock first; its time is the one that counts.
   const row = await db.prepare("SELECT first_download_at FROM book_orders WHERE id = ?").bind(order.id).first<{ first_download_at: string }>();
   const started = new Date(row?.first_download_at ?? now.toISOString());
-  if (now.getTime() - started.getTime() > link.minutes * 60_000) return expired;
+  if (now.getTime() - started.getTime() > link.hours * HOUR) return expired;
 
   const book = typeof order.book === "object" ? order.book : undefined;
   const file = book && typeof book.file === "object" ? book.file : undefined;
