@@ -573,7 +573,7 @@ const Bookstore = page(
         required: true,
         admin: { description: "{email} becomes the buyer's address. The title and other states come from Checkout." },
       },
-      { name: "downloadLabel", label: "Download button", type: "text", required: true },
+      { name: "downloadLabel", label: "Download button (email and download page)", type: "text", required: true },
     ]),
     group("email", "Ebook email", [
       { name: "subject", type: "text", required: true },

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import config from "@payload-config";
 import { getPayload } from "payload";
-import { DownloadButton } from "@/components/store/DownloadButton";
 import { ThumbsUp } from "@/components/store/ThumbsUp";
 import { Button } from "@/components/ui/Button";
 import { getContent } from "@/content";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
-import { expiryNote } from "@/store/book-link";
 import { finalizeBookOrder, type BookOutcome } from "@/store/books";
 
 export const dynamic = "force-dynamic";
@@ -45,11 +43,6 @@ export default async function BookCompletePage(props: PageProps<"/bookstore/comp
       {paid && <ThumbsUp />}
       <h1 className={cn("heading-lg", paid && "mt-8")}>{title}</h1>
       <p className="copy-lg mt-5">{text}</p>
-      {paid && order.downloadToken && !order.linkDisabled && (
-        <div className="mx-auto mt-8 max-w-sm">
-          <DownloadButton token={order.downloadToken} label={bookstore.complete.downloadLabel} note={expiryNote(bookstore)} />
-        </div>
-      )}
       {paid && (
         <dl className="mx-auto mt-10 max-w-sm border-y border-rule py-5 text-left text-body">
           <div className="flex justify-between py-1">
