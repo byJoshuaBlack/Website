@@ -1,0 +1,16 @@
+# .devasign.yml — DevAsign verification settings for this repository.
+# verify.start/url tell the runner how to boot the app for browser tests. Until
+# they are set, UI criteria are checked below browser level with a note on each PR.
+# e2e: auto | always (no browser = unverifiable) | never (no browser tests, no note).
+verify:
+  e2e: auto
+  login:
+    strategy: none
+  env:
+    - MEDIA_ORIGIN
+    - PAYLOAD_SECRET
+    - PAYSTACK_SECRET_KEY
+    - REVALIDATE_SECRET
+  start: npm run dev
+  url: http://localhost:3000
+  ready: /
