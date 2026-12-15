@@ -120,7 +120,7 @@ const Navigation = page(
   "navigation",
   "Navigation",
   [
-    link("shopLink", { label: "Shop Now button", description: "The header's button, the dock's middle tab and the menu's last item." }),
+    link("shopLink", { label: "Shop Now button", description: "The header's button on wide screens and the menu's last item." }),
     links("menuLinks", { label: "Menu", minRows: 1, maxRows: 6 }),
     {
       name: "footerColumns",
@@ -536,7 +536,7 @@ const Bookstore = page(
         ],
       },
       { name: "ordering", type: "textarea", required: true },
-      { name: "cardLink", label: "Link on articles' book card", type: "text", required: true },
+      { name: "cardLink", label: "Link on the ebook's card", type: "text", required: true },
     ]),
     group("link", "Download link", [
       {
@@ -585,6 +585,10 @@ const Bookstore = page(
   undefined,
   "Shop",
 );
+
+// The brand removed the fila page. Its wording and photos stay stored, out of sight in the admin, so
+// no live table has to be dropped.
+Traditional.admin = { ...Traditional.admin, hidden: true };
 
 export const globals: GlobalConfig[] = [
   SiteSettings,

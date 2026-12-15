@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import type { LinkItem } from "@/content/types";
 import { cn } from "@/lib/cn";
@@ -41,6 +41,24 @@ function Row({ label, htmlFor, error, children }: { label: string; htmlFor: stri
   );
 }
 
+const FORM_ID = "book-form";
+const END_ID = "book-pay-end";
+
+function showForm() {
+  const form = document.getElementById(FORM_ID);
+  form?.scrollIntoView({ block: "start" });
+  form?.focus({ preventScroll: true });
+}
+
+/** Pay Now at the end of the book's text. It leads back up to the form, and the floating one stops here. */
+export function PayAtEnd({ label }: { label: string }) {
+  return (
+    <button type="button" id={END_ID} onClick={showForm} className={buttonClasses("pine")}>
+      {label}
+    </button>
+  );
+}
+
 // The ebook's order form: name and email, then straight to Paystack. No cart, no delivery details.
 export function BuyBook({ book, copy, policies }: Props) {
   const [email, setEmail] = useState("");
@@ -54,15 +72,42 @@ export function BuyBook({ book, copy, policies }: Props) {
     return () => window.removeEventListener("pageshow", restore);
   }, []);
 
+  // Pay Now floats at the foot of the window while the form is off screen, until the page's own Pay Now
+  // under the text rises to the same spot. The tall top margin counts that one as reached from then on.
+  const form = useRef<HTMLFormElement>(null);
+  const [formSeen, setFormSeen] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const floating = !formSeen && !atEnd;
+  useEffect(() => {
+    if (!form.current) return;
+    const formObserver = new IntersectionObserver(([entry]) => setFormSeen(entry.isIntersecting), { rootMargin: "-72px 0px -88px" });
+    const endObserver = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.99), {
+      rootMargin: "100000px 0px -16px",
+      threshold: 0.99,
+    });
+    formObserver.observe(form.current);
+    const end = document.getElementById(END_ID);
+    if (end) endObserver.observe(end);
+    return () => {
+      formObserver.disconnect();
+      endObserver.disconnect();
+    };
+  }, []);
+
   const checkEmail = () =>
     setErrors((current) => ({ ...current, email: email.trim() && !isValidEmail(email) ? copy.emailInvalid : undefined }));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    if (!isValidEmail(email)) {
-      setErrors({ email: copy.emailInvalid });
-      document.getElementById("book-email")?.focus();
+    const missing: typeof errors = {};
+    if (!String(data.get("firstName") ?? "").trim()) missing.firstName = "Enter your first name.";
+    if (!isValidEmail(email)) missing.email = email.trim() ? copy.emailInvalid : "Enter your email.";
+    if (data.get("agree") !== "on") missing.agree = "Please agree to the policies.";
+    const first = (["firstName", "email", "agree"] as const).find((field) => missing[field]);
+    if (first) {
+      setErrors(missing);
+      document.getElementById(`book-${first}`)?.focus();
       return;
     }
     setSending(true);
@@ -93,7 +138,15 @@ export function BuyBook({ book, copy, policies }: Props) {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="book-form-title">
+    <form
+      ref={form}
+      id={FORM_ID}
+      tabIndex={-1}
+      onSubmit={submit}
+      noValidate
+      aria-labelledby="book-form-title"
+      className="scroll-mt-[calc(var(--header-h)+1.5rem)] outline-none"
+    >
       <h2 id="book-form-title" className="heading-sm">
         {copy.formTitle}
       </h2>
@@ -101,10 +154,21 @@ export function BuyBook({ book, copy, policies }: Props) {
       <div className="mt-6 space-y-6">
         <div className="grid grid-cols-2 gap-4 sm:gap-6">
           <Row label={copy.firstNameLabel} htmlFor="book-firstName" error={errors.firstName}>
-            <input id="book-firstName" name="firstName" autoComplete="given-name" required className={inputClasses} />
+            <input
+              id="book-firstName"
+              name="firstName"
+              autoComplete="given-name"
+              required
+              onChange={(event) => {
+                if (errors.firstName && event.target.value.trim()) setErrors((current) => ({ ...current, firstName: undefined }));
+              }}
+              aria-invalid={Boolean(errors.firstName) || undefined}
+              aria-describedby={errors.firstName ? "book-firstName-error" : undefined}
+              className={cn(inputClasses, errors.firstName && "border-ink")}
+            />
           </Row>
           <Row label={copy.lastNameLabel} htmlFor="book-lastName" error={errors.lastName}>
-            <input id="book-lastName" name="lastName" autoComplete="family-name" required className={inputClasses} />
+            <input id="book-lastName" name="lastName" autoComplete="family-name" className={inputClasses} />
           </Row>
         </div>
         <Row label={copy.emailLabel} htmlFor="book-email" error={errors.email}>
@@ -129,7 +193,7 @@ export function BuyBook({ book, copy, policies }: Props) {
       </div>
 
       <label className="mt-6 flex items-start gap-3 text-label">
-        <input type="checkbox" name="agree" required className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-pine)]" />
+        <input id="book-agree" type="checkbox" name="agree" required defaultChecked className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-pine)]" />
         <span>
           {copy.agreement}{" "}
           {policies.length === 0 && "policies"}
@@ -157,6 +221,21 @@ export function BuyBook({ book, copy, policies }: Props) {
       <button type="submit" disabled={sending} className={buttonClasses("pine", "default", "mt-6 disabled:opacity-60")}>
         {sending ? "…" : copy.payLabel}
       </button>
+
+      {/* It lines up with the form: the same columns and gutters as the page. */}
+      <div
+        data-pay-bar
+        className={cn(
+          "page-width pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 transition-[opacity,visibility] duration-200 ease-editorial md:cover-columns",
+          !floating && "invisible opacity-0",
+        )}
+      >
+        <div className="gutter md:col-start-2 lg:px-16 xl:px-24">
+          <button type="button" onClick={showForm} className={buttonClasses("pine", "default", "pointer-events-auto max-w-sm hover:bg-paper!")}>
+            {copy.payLabel}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

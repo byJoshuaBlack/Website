@@ -5,9 +5,10 @@ import { ArticleBody } from "@/components/article/ArticleBody";
 import { Tile } from "@/components/editorial/Tile";
 import { TileGrid } from "@/components/editorial/TileGrid";
 import { ProductCard } from "@/components/product/ProductCard";
+import { BookCard } from "@/components/store/BookCard";
 import { Frame } from "@/components/ui/Frame";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { booksForArticle, getArticle, getContent, getProduct, picture } from "@/content";
+import { getArticle, getBook, getContent, getProduct, picture } from "@/content";
 import { formatPrice } from "@/lib/format";
 import { absoluteUrl } from "@/lib/seo";
 import { sizes } from "@/lib/sizes";
@@ -53,7 +54,7 @@ export default async function ArticlePage(props: PageProps<"/style-guide/[slug]"
   const position = articles.findIndex((item) => item.slug === article.slug);
   const next = [1, 2].map((step) => articles[(position + step) % articles.length]).filter((item) => item !== undefined);
   const related = (article.related ?? []).map((slug) => getProduct(content, slug)).filter((item) => item !== undefined);
-  const books = booksForArticle(content, article.slug);
+  const book = getBook(content);
 
   return (
     <>
@@ -74,16 +75,16 @@ export default async function ArticlePage(props: PageProps<"/style-guide/[slug]"
           </header>
           <div className="max-w-[38rem]">
             <ArticleBody blocks={article.body} />
-            {books.map((book) => (
-              <Link key={book.slug} href="/bookstore" className="group mt-12 flex items-center gap-4 bg-tile p-3">
-                <Frame picture={picture(book.cover)} sizes={sizes.thumb} aspect="aspect-[2/3]" className="w-16 shrink-0" />
-                <span className="min-w-0">
-                  <span className="display block text-[1.125rem] tracking-[0.04em]">{book.title}</span>
-                  {book.price && <span className="block text-label text-mute">{formatPrice(book.price)}</span>}
-                  <span className="link-line-in text-label text-pine">{bookstore.page.cardLink}</span>
-                </span>
-              </Link>
-            ))}
+            {book && (
+              <BookCard
+                title={book.title}
+                price={book.price && formatPrice(book.price)}
+                link={bookstore.page.cardLink}
+                picture={picture(book.cover)}
+                button
+                className="mt-12 bg-tile"
+              />
+            )}
           </div>
         </div>
       </article>

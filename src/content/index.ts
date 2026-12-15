@@ -43,11 +43,6 @@ export function getBook(content: Content): Book | undefined {
   return content.books[0];
 }
 
-/** Books whose card closes the given article. */
-export function booksForArticle(content: Content, slug: string): Book[] {
-  return content.books.filter((book) => book.articles.includes(slug));
-}
-
 /** The box of ten: the first product of kind "set". */
 export function getBox(content: Content): Product {
   const box = content.products.find((product) => product.kind === "set");

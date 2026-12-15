@@ -62,13 +62,14 @@ export const Books: CollectionConfig = {
       access: { read: ({ req }) => Boolean(req.user) },
       admin: { description: "Upload it under Shop → Book files first. Buyers get a private download link." },
     },
+    // Every article now ends with the book's card; kept so the column stays.
     {
       name: "articles",
       label: "Show on articles",
       type: "relationship",
       relationTo: "articles",
       hasMany: true,
-      admin: { description: "These articles end with a card for the book." },
+      admin: { hidden: true },
     },
   ],
   hooks: {

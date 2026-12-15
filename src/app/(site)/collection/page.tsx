@@ -42,9 +42,7 @@ export default async function CollectionPage() {
           {shop.open && box.purchasable ? (
             <BuyNow
               slug={box.slug}
-              name={box.name}
               label={checkout.cart.proceed}
-              quantityLabel={checkout.cart.quantityLabel}
               max={shop.maxPerOrder}
             />
           ) : (

@@ -43,8 +43,6 @@
   --caption-pad: 24px;
   /* Wider windows centre the page on linen instead of stretching it. */
   --page-max: 1600px;
-  /* Room kept clear at the bottom for the floating dock below lg. */
-  --dock-space: 5rem;
   color-scheme: light;
 }
 
@@ -60,7 +58,6 @@
     --header-h: 72px;
     --gutter: 64px;
     --caption-pad: 64px;
-    --dock-space: 0px;
   }
 }
 
@@ -71,15 +68,6 @@
 
 /* Anything on the home page, which opens with the full-width hero card. */
 @custom-variant on-home (&:where(body:has([data-wide]) *));
-
-/* The dock while a full-screen hero sits at the top of the page; script marks it once the page scrolls. */
-@custom-variant hero-in-view {
-  @media (scripting: enabled) {
-    &:where(body:has([data-wide]) *):not([data-past-hero]) {
-      @slot;
-    }
-  }
-}
 
 /* Nothing should move: the visitor asked for less motion, or no script runs to drive it. */
 @custom-variant still {
@@ -153,6 +141,13 @@
   margin-inline: auto;
   width: 100%;
   max-width: var(--page-max);
+}
+
+/* The bookstore's cover beside its text: the column takes the cover's 2:3 shape at the window's height,
+   so the cover fills its side edge to edge and is never cropped. */
+@utility cover-columns {
+  display: grid;
+  grid-template-columns: min(50%, calc((100svh - var(--header-h)) * 2 / 3)) minmax(0, 1fr);
 }
 
 @utility gutter {
@@ -297,23 +292,6 @@
     inset 0 -1px 0 rgb(26 26 26 / 0.08);
 }
 
-/* Frosted linen glass for the floating dock: clear tint, blurred backdrop, lit top edge. */
-@utility glass {
-  background: linear-gradient(rgb(245 241 232 / 0.62), rgb(245 241 232 / 0.4));
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid rgb(245 241 232 / 0.6);
-  box-shadow:
-    inset 0 1px 0 rgb(245 241 232 / 0.85),
-    inset 0 -1px 0 rgb(26 26 26 / 0.06),
-    0 0 0 0.5px rgb(26 26 26 / 0.1),
-    0 8px 32px rgb(26 26 26 / 0.18);
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background: rgb(245 241 232 / 0.96);
-  }
-}
-
 @utility no-scrollbar {
   scrollbar-width: none;
 
@@ -435,7 +413,7 @@ dialog::backdrop {
 
 /* While the carbon menu is open the page's top and bottom edges turn carbon too, so the browser's own
    bars, which take their colour from the page, match it. */
-html:has(dialog[data-menu][open]) :is(body, header, nav[aria-label="Quick links"]) {
+html:has(dialog[data-menu][open]) :is(body, header) {
   background: var(--color-ink);
 }
 

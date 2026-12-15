@@ -143,15 +143,6 @@ export type HomeContent = {
 
 export type CollectionContent = { title: string; intro: string };
 
-export type TraditionalContent = {
-  title: string;
-  intro: string;
-  card: { name: string; descriptor: string; link: string; image: ImageRef };
-  welcome: Banner & { kicker: string; body: string; image: ImageRef; links: LinkItem[] };
-  colours: { title: string; intro: string; items: { name: string; image: ImageRef }[] };
-  order: { title: string; text: string; image: ImageRef };
-};
-
 export type StyleGuideContent = { title: string; intro: string; hero: ImageRef };
 
 export type WorldContent = {
@@ -245,8 +236,6 @@ export type Book = {
   /** Shown while the book is on sale, or earlier if Site settings asks for prices. */
   price?: Money;
   onSale: boolean;
-  /** Slugs of the articles that end with a card for this book. */
-  articles: string[];
 };
 
 export type BookstoreContent = {
@@ -277,7 +266,6 @@ export type Content = {
   navigation: NavigationContent;
   home: HomeContent;
   collection: CollectionContent;
-  traditional: TraditionalContent;
   styleGuide: StyleGuideContent;
   world: WorldContent;
   store: StoreContent;

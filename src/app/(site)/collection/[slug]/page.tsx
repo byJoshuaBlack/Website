@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery, ProductThumbs } from "@/components/product/ProductGallery";
 import { StoreNotice } from "@/components/product/StoreNotice";
+import { BookCard } from "@/components/store/BookCard";
 import { BuyNow } from "@/components/store/BuyNow";
 import { Accordion, type AccordionItem } from "@/components/ui/Accordion";
+import { Bullets } from "@/components/ui/Bullets";
 import { Frame } from "@/components/ui/Frame";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { getBox, getContent, getProduct, getSquares, picture } from "@/content";
+import { getBook, getBox, getContent, getProduct, getSquares, picture } from "@/content";
 import type { Product } from "@/content/types";
+import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 import { absoluteUrl } from "@/lib/seo";
 import { sizes } from "@/lib/sizes";
@@ -43,19 +46,6 @@ export async function generateMetadata(props: PageProps<"/collection/[slug]">): 
   };
 }
 
-function Bullets({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-1.5">
-      {items.map((item) => (
-        <li key={item} className="flex gap-2">
-          <span aria-hidden="true">–</span>
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function related(product: Product, box: Product, squares: Product[]): Product[] {
   const others = squares.filter((square) => square.slug !== product.slug);
   const start = others.findIndex((square) => (square.number ?? "") > (product.number ?? ""));
@@ -66,11 +56,12 @@ function related(product: Product, box: Product, squares: Product[]): Product[] 
 export default async function ProductPage(props: PageProps<"/collection/[slug]">) {
   const { slug } = await props.params;
   const content = await getContent();
-  const { checkout, collection, shop, site, store, traditional } = content;
+  const { checkout, collection, shop, site, store, bookstore } = content;
   const product = getProduct(content, slug);
   if (!product) notFound();
   const box = getBox(content);
   const squares = getSquares(content);
+  const book = getBook(content);
 
   const pictures = product.gallery.map(picture);
   const isPiece = product.kind === "piece";
@@ -115,16 +106,14 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
               {shop.open && product.purchasable ? (
                 <BuyNow
                   slug={product.slug}
-                  name={product.name}
                   label={checkout.cart.proceed}
-                  quantityLabel={checkout.cart.quantityLabel}
                   max={shop.maxPerOrder}
                 />
               ) : (
-                <StoreNotice status={store.status} note={store.note} />
+                !shop.open && <StoreNotice status={store.status} note={store.note} />
               )}
               {isPiece && (
-                <p className="mt-4 text-center text-tiny text-mute">Sold as part of the Pocket Power box of ten.</p>
+                <p className={cn("text-tiny text-mute", !shop.open && "mt-4 text-center")}>Sold as part of the Pocket Power box of ten.</p>
               )}
             </div>
 
@@ -176,14 +165,14 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
                 </span>
               </Link>
             )}
-            {product.kind === "set" && (
-              <Link href="/traditional" className="group mt-8 flex items-center gap-4 bg-paper p-3">
-                <Frame picture={picture(traditional.card.image)} sizes={sizes.thumb} className="w-14 shrink-0" />
-                <span>
-                  <span className="display block text-[1.125rem] tracking-[0.04em]">{traditional.card.name}</span>
-                  <span className="link-line-in text-label text-mute">{traditional.card.link}</span>
-                </span>
-              </Link>
+            {product.kind === "set" && book && (
+              <BookCard
+                title={book.title}
+                price={book.price && formatPrice(book.price)}
+                link={bookstore.page.cardLink}
+                picture={picture(book.cover)}
+                className="mt-8 bg-paper"
+              />
             )}
           </section>
         </div>

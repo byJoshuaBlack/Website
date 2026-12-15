@@ -634,9 +634,6 @@ export interface Book {
    * Upload it under Shop → Book files first. Buyers get a private download link.
    */
   file?: (number | null) | BookFile;
-  /**
-   * These articles end with a card for the book.
-   */
   articles?: (number | Article)[] | null;
   updatedAt: string;
   createdAt: string;
@@ -1395,7 +1392,7 @@ export interface SiteSetting {
 export interface Navigation {
   id: number;
   /**
-   * The header's button, the dock's middle tab and the menu's last item.
+   * The header's button on wide screens and the menu's last item.
    */
   shopLink: {
     label: string;

@@ -30,7 +30,7 @@ type Props = {
 export function IntroHero({ title, accents, body, link, rise, picture }: Props) {
   return (
     // A carbon card floating on linen that slides under the header, transparent over it until the page
-    // scrolls. On phones it fills the screen (the dock waits below it); from md the photo takes the left half.
+    // scrolls. On phones it fills the screen; from md the photo takes the left half.
     <section
       data-hero
       data-wide

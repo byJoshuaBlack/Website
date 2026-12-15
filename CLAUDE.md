@@ -13,14 +13,14 @@ here. This site has no dark mode, no backend and no dashboard.
 
 - Ordering happens on this site. Only the Pocket Power box can be bought online (`purchasable` on the
   product, with a `price` in naira and a row in Stock); squares stay "Sold as part of the Pocket Power
-  box" and the fila is not sold. While Shop settings → status is Closed, the store and the box's page
-  show the Store notice; Open swaps it for `BuyNow`: a pill quantity stepper (−, number, +) beside a
-  larger pine Checkout pill, which puts that quantity in the cart and opens `/checkout`.
+  box", with no notice above that line while the shop is open. While Shop settings → status is Closed, the store and the box's page
+  show the Store notice; Open swaps it for `BuyNow`: one pine Checkout pill, which
+  puts one in the cart (or keeps the quantity already there) and opens `/checkout`, the only place with a quantity stepper.
   Signed-in admins can use `/checkout` while the shop is closed, to test. Never send visitors to Instagram, WhatsApp or direct messages to order; `/ordering` (the
   menu's Orders and Enquiries) explains it.
 - The cart lives in the browser (`src/lib/cart.ts`, localStorage `jb-cart`). Once it holds
-  something, a bag circle with its count joins the dock (before Search) and a Checkout link the
-  header, both to `/checkout`. `/checkout` holds the items with quantity steppers, delivery details,
+  something, the header shows it: below `lg` a bag with its count just left of the hamburger, from
+  `lg` a Checkout link, both to `/checkout`. `/checkout` holds the items with quantity steppers, delivery details,
   the total and Pay Now (no amount on it; below `lg` it is as wide as the menu's Shop Now), which goes straight to Paystack's payment page. `/cart` redirects there; a
   paid order empties the cart.
 - Delivery details ask for first and last name (orders keep both and the full name), an email
@@ -52,9 +52,14 @@ here. This site has no dark mode, no backend and no dashboard.
   Paystack adds `trxref` and `reference` to the return address, so the site's callback carries none.
 - The bookstore (`/bookstore`, in the menu after Articles) sells the ebook *Dress Classy Without
   Guessing* (₦10,000) on its own `onSale` switch, not Shop settings' status. Books, Book files and
-  Ebook orders live under Shop; the page shows the first published book, and articles a book lists
-  under `articles` (the RISE article) end with its card. Buyers give first and last name and email
-  (`BuyBook`); `POST /api/bookstore/checkout` records an ebook order (`JB-BK-…`) and goes to Paystack,
+  Ebook orders live under Shop; the page shows the first published book, and every
+  article ends with its card (`BookCard`) and a full-size pine Get Ebook button; the Pocket Power page
+  carries the same card with Get Ebook as a text link. A book's old `articles` field is hidden. The cover fills its side of the page edge to edge, its column taking the cover's 2:3
+  shape so nothing is cropped (`cover-columns`), with no "Bookstore" line above the title. Buyers give
+  first name and email; last name is optional, and the policies box starts ticked, as the brand asked
+  (`BuyBook`). While no part of the form is on screen a Pay Now pill floats at the foot of the window
+  (`data-pay-bar`) and scrolls back to it; it stops at a second Pay Now set under the description
+  (`PayAtEnd`, which also scrolls up to the form) and never shows below that; `POST /api/bookstore/checkout` records an ebook order (`JB-BK-…`) and goes to Paystack,
   which returns to `/bookstore/complete`; `finalizeBookOrder` (`src/store/books.ts`) claims it once,
   gives it a random download token and emails the link and invoice (`sendBookEmails`). The webhook
   routes `JB-BK-` references there. `/api/books` is the collection's own API, so endpoints live under
@@ -82,10 +87,10 @@ here. This site has no dark mode, no backend and no dashboard.
 - Prices show once the shop is Open (or earlier with `showPrices` in Site settings).
 - The store at `/collection` shows the Pocket Power box alone, as the brand asked: its card (photo,
   name, price) leads to the box's page, with the tiles' hover (pointer cursor and soft shade) but the
-  tile hint held at the photo's centre rather than following the mouse, as the brand asked, and `BuyNow` sits under it. No grid, filters or tile sizes. Every Shop Now (header, dock, menu) goes there; the home page's Buy Pocket Power goes to the
+  tile hint held at the photo's centre rather than following the mouse, as the brand asked, and `BuyNow` sits under it. No grid, filters or tile sizes. Every Shop Now (header, menu) goes there; the home page's Buy Pocket Power goes to the
   box's page. The ten squares keep their own pages (from search, articles and the box's family), and
-  a square's page keeps "More from Pocket Power". The fila, a branded Yoruba cap, keeps its page at
-  `/traditional`, reached from a picture link on the Pocket Power page (`traditional.card`).
+  a square's page keeps "More from Pocket Power". The brand removed the fila (a Yoruba
+  cap) page, `/traditional`; its wording and photos stay in the `traditional` global, hidden in the admin.
 - All content lives in Payload CMS 3 on the same Worker (admin at `/admin`, API at `/api`), with D1
   (`website`) and R2 (`website-media`, public at `media.byjoshuablack.com`). Pages are prerendered from
   a snapshot taken just before `next build` (`.content/snapshot.json`, `npm run content:snapshot`), so
@@ -132,6 +137,9 @@ here. This site has no dark mode, no backend and no dashboard.
   width; the home header row spans with it. The brand asked for
   this cap after seeing the site stretched on very wide screens; they had earlier rejected 1920px.
 - Images are delivered as WebP at quality 80, or 85 for heroes and the product gallery.
+  `worker.js` (the Worker's entry, wrapping OpenNext's) keeps each resized photo for a month in the browser
+  and at Cloudflare; a replacement photo needs a new file name. Logos are lossless WebP. Never deliver
+  photos lossless: they would be several times heavier.
 - The logo lives in `src/components/brand/`: `Logo` masks the official artwork. The footer carries the
   logo at its normal size; the brand removed an earlier large JOSHUA BLACK wordmark there.
   Every logo (header, menu, footer) goes home through `HomeLink`, which always lands at the very top
@@ -143,9 +151,9 @@ here. This site has no dark mode, no backend and no dashboard.
 - Brand type: headings in Tusker Grotesk, uppercase only (`heading-*`, `display`); body copy in
   Inter Regular at 1.4 leading, tightened twice at the brand's request (from 1.85, then 1.6) (`copy`, `copy-lg`; `quote` in Inter italic), the same as
   interface text; accents in Brilliant Signature (`script`). The brand dropped Libre Baskerville.
-- Inter is used at weight 400, except that buttons (`Button`) are bold (700); the dock's tabs stay
-  regular. Buttons, the dock's tabs and the store notice are in sentence case as written in content
-  ("Shop Now", "Get Started", "Buy Pocket Power", each set as the brand writes it), never forced to capitals; menu links stay in capitals. Full-width buttons set their text at 18px on phones and 16px from `md`, larger than the 13px label size. Do not add `font-medium` or any other weight.
+- Inter is used at weight 400, except that buttons (`Button`) are bold (700). Buttons and the store notice are in sentence case as written in content
+  ("Shop Now", "Get Ebook", "Buy Pocket Power", each set as the brand writes it), never forced to capitals; menu links stay in capitals. Full-width buttons set their text at 18px on phones and 16px from `md`, larger than the 13px label size. Do not add `font-medium` or any other weight.
+- Lists use round bullets (`Bullets`, and `ArticleBody` for articles and policies), never dashes.
 - Every dropdown uses `Select` (`src/components/ui/Select.tsx`), never the browser's own `<select>`:
   a square list with a carbon hairline on linen, the chosen item in pine with a pine dot. It opens
   upward near the bottom of the screen, and keeps arrows, Enter, Escape and type-to-jump.
@@ -154,13 +162,12 @@ here. This site has no dark mode, no backend and no dashboard.
   used. Pine is the primary accent: bands, headline accents, the footer bar and the `pine` button
   (Buy Pocket Power on the home page). Bronze on linen reads at only 2.8:1, so it suits large headline
   accents; the brand chose it for small text too (the dates on the World page) over a darker bronze.
-- Header: on phones and tablets it holds only the logo (centred, except on the home page); navigation lives in a floating
-  glass dock at the bottom (Menu, Shop Now, and Search in its own circle), which keeps
-  `--dock-space` clear. Over the home hero the dock waits below the screen and slides in the moment the
-  page scrolls and the next section starts to show, hiding again back at the top (`hero-in-view`;
-  always shown without script). From `lg`, Menu sits left, the logo centred, and Search then Shop Now right,
-  with no dock; from `xl` the menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the dock (soft shadow) and the home hero card (rounded
-  corners) break the square, shadow-free rule.
+- Header: below `lg`, on every page, the logo sits left and the hamburger far right, level with it, with the
+  cart's bag just left of the hamburger once it holds something. There is no floating bar: the brand removed
+  the glass dock that held Menu, Shop Now, cart and Search, so below `lg` Search and Shop Now are reached
+  from the menu. From `lg`, Menu sits left, the logo centred, and Search then Shop Now right; from `xl` the
+  menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the home
+  hero card (rounded corners) breaks the square, shadow-free rule.
 - The menu (phones up to `xl`) is a full-screen carbon overlay with linen logo and items, centred both
   ways: About Us, Learn RISE, Articles, Bookstore, Orders and Enquiries (`menuLinks`), then a bronze Shop Now
   button with carbon text, and nothing under it (the brand removed the social icons). While it
@@ -180,8 +187,8 @@ here. This site has no dark mode, no backend and no dashboard.
 - Pages that open with a photo hero (`data-hero`, including the home page) start with a transparent
   header whose items turn linen, and Shop Now turns to a linen button (`over-hero`, `over-photo`).
   Once the page scrolls, the header returns to linen with dark items. On phones on the home page the
-  logo is carbon (the hero photo is bright behind it) and sits left, in line with Get Started and
-  the RISE panel (`on-home`); every other page centres it.
+  logo, bag and hamburger are carbon (the hero photo is bright behind them) and line up with the edges
+  of Get Ebook and the RISE panel (`on-home`).
 - Anything that moves on its own has a static layout under the `still` variant (reduced motion or
   no script).
 - The home page is the hero, the Pocket Power banner (text, then photo on phones; text left, photo
@@ -201,16 +208,16 @@ here. This site has no dark mode, no backend and no dashboard.
   at the description's width and went back), and the
   headline and description sit further in, three gutters from the card's edge; at every width the
   description runs in four lines, as the brand asked: "If you're here, dressing classy" / "probably feels like guesswork." / "You're not alone. It's hard, but" / "I can guide you."; on phones it scales with the card, about 11% smaller than before at the brand's request, so its longest line never runs past the headline's right edge; it is set at 1.25 leading, tighter than other copy), on phones the headline scales with the card and fills each line before breaking, so it always reads "Dress classy without / guessing. With the RISE / framework." (it is only width-capped from `md`), RISE is underlined (pine would sink into carbon), "Dress classy without guessing." is bronze, and the
-  button (Get Started, to the RISE article) is a bronze pill.
+  button (Get Ebook, to the bookstore) is a bronze pill.
   Under it, in a dark liquid-glass panel as wide as the button, with the hero card's corner radius (`glass-dark`), R I S E and their words (Rhythm, Interest, Structure, Entirety) light up letter by letter in
   one continuous wave, capital then word, like synced lyrics (CSS only; static under `still`).
   From `md` the photo is pinned to the card's left half at full height.
-- On phones the card fills the screen (the dock is hidden over it) so the button shows without
+- On phones the card fills the screen so the button shows without
   scrolling. The photo zooms in until his raised hand is about 10px from the card's right edge, his
   head just under the left-hand logo, as far as the frame's height allows with his hands ending where
   the headline begins (shorter phones stop sooner). It fades into carbon just below his hands (its
   frame has no placeholder colour there), so the headline sits on carbon. The description sits 16px
-  under the headline (the brand asked for more room than the earlier 4px), and Get Started is 16px
+  under the headline (the brand asked for more room than the earlier 4px), and Get Ebook is 16px
   below it, like the RISE panel below the button.
   (The brand tried its own 4:5 crop and went back to this one.) From `md` it is zoomed to roughly waist up.
 - Borrow Armani's layout, never its assets, fonts or copy.

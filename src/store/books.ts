@@ -19,7 +19,6 @@ export function validateBook(raw: Record<string, unknown>): BookInput {
     agree: raw.agree === true,
   };
   if (!input.firstName) throw new CheckoutError("invalid", "Enter your first name.", "firstName");
-  if (!input.lastName) throw new CheckoutError("invalid", "Enter your last name.", "lastName");
   if (!isValidEmail(input.email)) throw new CheckoutError("invalid", "This email doesn't look right. Please check it.", "email");
   if (!input.agree) throw new CheckoutError("invalid", "Please agree to the policies.", "agree");
   return input;
@@ -59,7 +58,7 @@ export async function startBookCheckout(payload: BasePayload, input: BookInput, 
       price,
       firstName: input.firstName,
       lastName: input.lastName,
-      customerName: `${input.firstName} ${input.lastName}`,
+      customerName: [input.firstName, input.lastName].filter(Boolean).join(" "),
       email: input.email,
       downloads: 0,
     },

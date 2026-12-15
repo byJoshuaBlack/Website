@@ -16,6 +16,9 @@ import * as migration_20261211_181100_bookstore_content from './20261211_181100_
 import * as migration_20261211_191609_bookstore_link_hours from './20261211_191609_bookstore_link_hours';
 import * as migration_20261211_191700_bookstore_link_copy from './20261211_191700_bookstore_link_copy';
 import * as migration_20261212_090000_bookstore_email_delivery from './20261212_090000_bookstore_email_delivery';
+import * as migration_20261215_180000_hero_ebook_button from './20261215_180000_hero_ebook_button';
+import * as migration_20261215_190000_bookstore_feedback from './20261215_190000_bookstore_feedback';
+import * as migration_20261215_210000_store_open_copy from './20261215_210000_store_open_copy';
 
 export const migrations = [
   {
@@ -107,5 +110,20 @@ export const migrations = [
     up: migration_20261212_090000_bookstore_email_delivery.up,
     down: migration_20261212_090000_bookstore_email_delivery.down,
     name: '20261212_090000_bookstore_email_delivery',
+  },
+  {
+    up: migration_20261215_180000_hero_ebook_button.up,
+    down: migration_20261215_180000_hero_ebook_button.down,
+    name: '20261215_180000_hero_ebook_button',
+  },
+  {
+    up: migration_20261215_190000_bookstore_feedback.up,
+    down: migration_20261215_190000_bookstore_feedback.down,
+    name: '20261215_190000_bookstore_feedback',
+  },
+  {
+    up: migration_20261215_210000_store_open_copy.up,
+    down: migration_20261215_210000_store_open_copy.down,
+    name: '20261215_210000_store_open_copy',
   },
 ];

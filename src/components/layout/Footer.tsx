@@ -48,7 +48,7 @@ export function Footer({ columns, social, name, registration }: Props) {
         </div>
       </div>
 
-      <div className="bg-pine pb-[calc(var(--dock-space)+env(safe-area-inset-bottom))] text-linen">
+      <div className="bg-pine pb-[env(safe-area-inset-bottom)] text-linen">
         <p className="page-width gutter py-5 text-tiny">
           Copyright © {new Date().getFullYear()} {name}. All rights reserved.
         </p>

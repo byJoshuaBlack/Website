@@ -2,7 +2,7 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The dev-only Next.js badge sat on top of the dock; production never shows it.
+  // The dev-only Next.js badge would sit over the bookstore's floating Pay Now; production never shows it.
   devIndicators: false,
   images: {
     formats: ["image/webp"],

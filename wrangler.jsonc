@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "website",
-  "main": ".open-next/worker.js",
+  // Wraps OpenNext's Worker to cache resized photos.
+  "main": "worker.js",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Served only on the custom domain, where Cloudflare Access guards /admin and /api/users.

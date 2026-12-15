@@ -55,7 +55,7 @@ export function Select({ id, value, onChange, options, placeholder = "—", labe
   }, [open, active]);
 
   const show = (index = selectedIndex) => {
-    // Opens upward when the list would run under the bottom dock or off the screen.
+    // Opens upward when the list would run off the screen.
     const box = root.current?.getBoundingClientRect();
     if (box) setUpward(window.innerHeight - box.bottom < 400 && box.top > 320);
     setActive(index >= 0 ? index : 0);

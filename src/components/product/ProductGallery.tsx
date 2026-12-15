@@ -31,7 +31,7 @@ export function ProductThumbs({ pictures }: { pictures: Picture[] }) {
       {pictures.map((picture, index) => (
         <li key={index} className="w-11">
           <a href={`#photo-${index + 1}`} aria-label={`Photo ${index + 1}`} className="block border border-transparent transition-colors hover:border-ink focus-visible:border-ink">
-            <Frame picture={{ ...picture, alt: "" }} sizes={sizes.thumb} eager />
+            <Frame picture={{ ...picture, alt: "" }} sizes={sizes.thumb} />
           </a>
         </li>
       ))}

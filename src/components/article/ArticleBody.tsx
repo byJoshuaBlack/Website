@@ -47,14 +47,11 @@ function Block({ block }: { block: ArticleBlock }) {
         );
       }
       return (
-        <ul className="space-y-3">
+        <ul className="copy-lg list-disc space-y-3 pl-5">
           {block.items.map((item, index) => (
-            <li key={index} className="copy-lg flex gap-3">
-              <span aria-hidden="true">–</span>
-              <span>
-                {item.title && <strong className="font-normal italic">{item.title}. </strong>}
-                {item.text}
-              </span>
+            <li key={index}>
+              {item.title && <strong className="font-normal italic">{item.title}. </strong>}
+              {item.text}
             </li>
           ))}
         </ul>

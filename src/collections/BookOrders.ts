@@ -92,7 +92,8 @@ export const BookOrders: CollectionConfig = {
         type: "row",
         fields: [
           { name: "firstName", type: "text", required: true },
-          { name: "lastName", type: "text", required: true },
+          // Buyers may leave it blank; it stays required only so the column keeps its shape.
+          { name: "lastName", type: "text", required: true, validate: () => true },
           { name: "customerName", label: "Full name", type: "text", required: true },
         ],
       },

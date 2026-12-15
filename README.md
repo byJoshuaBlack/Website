@@ -1,8 +1,8 @@
 # Joshua Black
 
 The website for Joshua Black, a Nigerian men's accessories label. It presents Pocket Power (one
-box, ten pocket squares), the fila, a style guide, and the brand's story. Ordering will happen on the site
-itself once the online store opens; until then the product pages say it is opening soon. Visitors
+box, ten pocket squares), an ebook, a style guide, and the brand's story. Ordering happens on the site
+itself. Visitors
 reach the brand by Instagram direct message from the Contact page.
 
 Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4. Every page is prerendered. Payload CMS
@@ -59,7 +59,7 @@ visit; **Save draft** keeps it off the site until you publish.
 | Menu, footer columns, Shop Now button, search suggestions | Navigation |
 | Products: names, descriptions, details, photos, order in the store | Products (drag to reorder) |
 | Style guide articles | Style guide |
-| Home, store, fila, style guide, world, ordering and contact copy | Pages |
+| Home, store, style guide, world, ordering and contact copy | Pages |
 | The "Online store opening soon" wording | Pages → Store notice |
 | Photos and their descriptions | Photos |
 

@@ -8,7 +8,7 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root));
 
 // The artwork is a mask on the site; here it becomes pine on transparent, trimmed and 800px wide.
-const alpha = await sharp(await read("src/assets/brand/jb-horizontal.png")).trim().resize({ width: 800 }).extractChannel("alpha").raw().toBuffer({ resolveWithObject: true });
+const alpha = await sharp(await read("src/assets/brand/jb-horizontal.webp")).trim().resize({ width: 800 }).extractChannel("alpha").raw().toBuffer({ resolveWithObject: true });
 const { width, height } = alpha.info;
 const logo = await sharp({ create: { width, height, channels: 3, background: PINE } })
   .joinChannel(alpha.data, { raw: { width, height, channels: 1 } })

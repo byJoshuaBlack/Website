@@ -1,6 +1,6 @@
-import horizontal from "@/assets/brand/jb-horizontal.png";
-import monogram from "@/assets/brand/jb-monogram.png";
-import vertical from "@/assets/brand/jb-vertical.png";
+import horizontal from "@/assets/brand/jb-horizontal.webp";
+import monogram from "@/assets/brand/jb-monogram.webp";
+import vertical from "@/assets/brand/jb-vertical.webp";
 import { cn } from "@/lib/cn";
 
 const artwork = { horizontal, vertical, monogram };

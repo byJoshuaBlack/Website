@@ -65,7 +65,6 @@ const globalSlugs = [
   "navigation",
   "home",
   "collectionPage",
-  "traditional",
   "styleGuidePage",
   "world",
   "storeNotice",
@@ -85,7 +84,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
     payload.find({ collection: "policies", where: { _status: { equals: "published" } }, sort: "_order", depth: 0, limit: 50, pagination: false }),
     payload.find({ collection: "books", where: { _status: { equals: "published" } }, sort: "_order", depth: 1, limit: 50, pagination: false }),
   ]);
-  const [settings, navigation, home, collection, traditional, styleGuide, world, store, ordering, contact, shopSettings, checkout, bookstore] =
+  const [settings, navigation, home, collection, styleGuide, world, store, ordering, contact, shopSettings, checkout, bookstore] =
     globals.map((doc) => normalize(doc) as Doc);
   const shop = {
     open: shopSettings.status === "open",
@@ -118,7 +117,6 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
     navigation: { footerColumns: [], suggestions: [], ...navigation } as unknown as Content["navigation"],
     home: home as unknown as Content["home"],
     collection: collection as unknown as Content["collection"],
-    traditional: traditional as unknown as Content["traditional"],
     styleGuide: styleGuide as unknown as Content["styleGuide"],
     world: world as unknown as Content["world"],
     store: store as unknown as Content["store"],
@@ -148,7 +146,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
     policies: policies.docs.map((doc) => normalize(doc) as unknown as Content["policies"][number]),
     books: books.docs.map((doc) => {
       // The PDF stays private: pages only learn whether one is attached.
-      const { price, file, articles: shownOn, onSale, ...book } = doc;
+      const { price, file, onSale, ...book } = doc;
       const forSale = onSale === true && Boolean(file);
       const visible = typeof price === "number" && price > 0 && (forSale || site.showPrices);
       return {
@@ -157,7 +155,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
         details: [],
         ...(normalize(book) as Doc),
         onSale: forSale,
-        articles: (shownOn ?? []).map((article) => (typeof article === "object" ? article.slug : undefined)).filter((slug): slug is string => Boolean(slug)),
+        articles: undefined,
         ...(visible ? { price: { amount: price, currency: "NGN" } } : {}),
       } as unknown as Book;
     }),

@@ -9,12 +9,8 @@ import { HomeLink } from "@/components/ui/HomeLink";
 import { Icon } from "@/components/ui/Icon";
 import type { LinkItem, SearchEntry } from "@/content/types";
 import { cartCount, useCart } from "@/lib/cart";
-import { cn } from "@/lib/cn";
 import { MenuOverlay } from "./MenuOverlay";
 import { SearchOverlay } from "./SearchOverlay";
-
-const tab = "flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-label transition-colors duration-300";
-const tabActive = "bg-ink text-paper";
 
 type Overlay = "menu" | "search";
 
@@ -23,16 +19,14 @@ type Props = {
   searchIndex: SearchEntry[];
   suggestions: LinkItem[];
   shop: LinkItem;
-  /** The cart link's label; the cart shows in the header and dock once it holds something. */
+  /** The cart link's label; the cart shows in the header once it holds something. */
   cartLabel: string;
 };
 
 export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }: Props) {
   const pathname = usePathname();
   const inCart = cartCount(useCart());
-  const onShop = pathname === shop.href;
   const header = useRef<HTMLElement>(null);
-  const dock = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLDialogElement>(null);
   // The overlay standing on its own history entry, so Back closes it instead of leaving the page.
@@ -43,12 +37,9 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
     const el = header.current;
     if (!el) return;
 
-    // The header turns linen, and over a full-screen hero the dock slides in, as soon as the page moves
-    // and the next section starts to show. The few pixels absorb jitter at the top.
+    // The header turns linen as soon as the page moves. The few pixels absorb jitter at the top.
     const onScroll = () => {
-      const moved = window.scrollY > 4;
-      el.dataset.scrolled = String(moved);
-      dock.current?.toggleAttribute("data-past-hero", moved);
+      el.dataset.scrolled = String(window.scrollY > 4);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -126,9 +117,9 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
         data-scrolled="false"
         className="sticky top-0 z-40 h-(--header-h) bg-paper text-ink transition-colors duration-300 ease-editorial over-hero:bg-transparent over-hero:text-paper"
       >
-        {/* Over the floating hero card the contents clear its top edge; on desktop they sit an even
-            1.5rem in from its top and sides (the card itself is inset 1rem). */}
-        <div className="page-width gutter grid h-full grid-cols-[1fr_auto_1fr] items-center gap-3 transition-[translate,padding] duration-300 ease-editorial over-photo:translate-y-5 lg:over-photo:translate-y-0 lg:over-photo:items-start lg:over-photo:px-10 lg:over-photo:pt-10">
+        {/* Over the floating hero card the contents clear its top edge and, from md, sit 1.5rem in from its
+            sides. On phones on the home page they line up with the button and RISE panel (6px plus a gutter). */}
+        <div className="page-width gutter flex h-full items-center justify-between gap-3 transition-[translate,padding] duration-300 ease-editorial max-md:on-home:px-[calc(var(--gutter)+0.375rem)] over-photo:translate-y-5 md:over-photo:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:over-photo:translate-y-0 lg:over-photo:items-start lg:over-photo:pt-10">
           {/* From xl the menu's links sit in the header itself; narrower screens open them as an overlay. */}
           <div className="hidden items-center gap-7 lg:flex lg:h-9">
             <button type="button" onClick={openMenu} aria-haspopup="dialog" className="flex items-center gap-2 text-body xl:hidden">
@@ -153,14 +144,30 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
             </nav>
           </div>
 
-          {/* On phones over the home hero it turns carbon against the bright photo and moves left, in line
-              with the button and RISE panel (the card's 6px inset plus one gutter). */}
-          <HomeLink
-            label="Joshua Black, home"
-            className="col-start-2 max-md:on-home:col-start-1 max-md:on-home:ml-1.5 max-md:on-home:justify-self-start max-md:on-home:text-ink"
-          >
+          {/* On phones over the home hero the logo, cart and menu turn carbon against the bright photo. */}
+          <HomeLink label="Joshua Black, home" className="lg:col-start-2 max-md:on-home:text-ink">
             <Logo decorative className="h-9 lg:h-11" />
           </HomeLink>
+
+          {/* Below lg the cart, once it holds something, and the menu sit at the right. */}
+          <div className="-mr-3 flex items-center max-md:on-home:text-ink lg:hidden">
+            {inCart > 0 && (
+              <Link
+                href="/checkout"
+                aria-label={`${cartLabel}, ${inCart}`}
+                aria-current={pathname === "/checkout" ? "page" : undefined}
+                className="relative grid size-11 place-items-center"
+              >
+                <Icon name="bag" size={24} />
+                <span className="absolute right-0.5 top-1 grid min-w-4 place-items-center rounded-full bg-pine px-1 text-[0.625rem] leading-4 tracking-normal text-paper">
+                  {inCart}
+                </span>
+              </Link>
+            )}
+            <button type="button" onClick={openMenu} aria-haspopup="dialog" aria-label="Open menu" className="grid size-11 place-items-center">
+              <Icon name="menu" size={24} />
+            </button>
+          </div>
 
           <div className="col-start-3 hidden items-center justify-end gap-7 lg:flex lg:h-9">
             {inCart > 0 && (
@@ -184,46 +191,6 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
           </div>
         </div>
       </header>
-
-      {/* Below lg, navigation lives in a floating dock at the bottom of the screen. */}
-      <nav
-        ref={dock}
-        aria-label="Quick links"
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex gap-2 text-ink transition-[translate,opacity,visibility] duration-500 ease-editorial still:transition-none hero-in-view:invisible hero-in-view:translate-y-[calc(100%+2rem)] hero-in-view:opacity-0 lg:hidden"
-      >
-        <div className="glass flex h-14 flex-1 items-center rounded-full px-2">
-          <button type="button" onClick={openMenu} aria-haspopup="dialog" className={cn(tab, !onShop && tabActive)}>
-            <Icon name="menu" size={18} />
-            Menu
-          </button>
-          <Link href={shop.href} aria-current={onShop ? "page" : undefined} className={cn(tab, onShop && tabActive)}>
-            <Icon name="bag" size={18} />
-            {shop.label}
-          </Link>
-        </div>
-        {inCart > 0 && (
-          <Link
-            href="/checkout"
-            aria-label={`${cartLabel}, ${inCart}`}
-            aria-current={pathname === "/checkout" ? "page" : undefined}
-            className="glass relative grid size-14 shrink-0 place-items-center rounded-full"
-          >
-            <Icon name="bag" />
-            <span className="absolute right-2 top-2 grid min-w-5 place-items-center rounded-full bg-pine px-1 text-tiny leading-5 text-paper">
-              {inCart}
-            </span>
-          </Link>
-        )}
-        <button
-          type="button"
-          onClick={openSearch}
-          aria-haspopup="dialog"
-          aria-label="Search"
-          className="glass grid size-14 shrink-0 place-items-center rounded-full"
-        >
-          <Icon name="search" />
-        </button>
-      </nav>
 
       <MenuOverlay
         ref={menu}
