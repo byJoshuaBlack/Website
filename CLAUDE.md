@@ -14,7 +14,8 @@ here. This site has no dark mode, no backend and no dashboard.
 - Ordering happens on this site. Only the Pocket Power box can be bought online (`purchasable` on the
   product, with a `price` in naira and a row in Stock); squares stay "Sold as part of the Pocket Power
   box", with no notice above that line while the shop is open. While Shop settings → status is Closed, the store and the box's page
-  show the Store notice; Open swaps it for `BuyNow`: one pine Checkout pill, which
+  show the Store notice; Open swaps it for `BuyNow`: one pine Checkout pill (below `lg` as wide as
+  checkout's Pay Now), which
   puts one in the cart (or keeps the quantity already there) and opens `/checkout`, the only place with a quantity stepper.
   Signed-in admins can use `/checkout` while the shop is closed, to test. Never send visitors to Instagram, WhatsApp or direct messages to order; `/ordering` (the
   menu's Orders and Enquiries) explains it.
@@ -53,7 +54,7 @@ here. This site has no dark mode, no backend and no dashboard.
 - The bookstore (`/bookstore`, in the menu after Articles) sells the ebook *Dress Classy Without
   Guessing* (₦10,000) on its own `onSale` switch, not Shop settings' status. Books, Book files and
   Ebook orders live under Shop; the page shows the first published book, and every
-  article ends with its card (`BookCard`) and a full-size pine Get Ebook button; the Pocket Power page
+  article ends with its card (`BookCard`) and, under it rather than inside, a pine Get Ebook button, both as wide as Pay Now on phones and centred together; the Pocket Power page
   carries the same card with Get Ebook as a text link. A book's old `articles` field is hidden. The cover fills its side of the page edge to edge, its column taking the cover's 2:3
   shape so nothing is cropped (`cover-columns`), with no "Bookstore" line above the title. Buyers give
   first name and email; last name is optional, and the policies box starts ticked, as the brand asked

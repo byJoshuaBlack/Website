@@ -44,6 +44,7 @@ export default async function CollectionPage() {
               slug={box.slug}
               label={checkout.cart.proceed}
               max={shop.maxPerOrder}
+              className="mx-auto"
             />
           ) : (
             <StoreNotice status={store.status} note={store.note} />

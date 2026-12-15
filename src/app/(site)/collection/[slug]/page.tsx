@@ -108,6 +108,7 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
                   slug={product.slug}
                   label={checkout.cart.proceed}
                   max={shop.maxPerOrder}
+                  className="max-sm:mx-auto"
                 />
               ) : (
                 !shop.open && <StoreNotice status={store.status} note={store.note} />
