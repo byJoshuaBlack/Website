@@ -186,7 +186,8 @@ here. This site has no dark mode, no backend and no dashboard.
   menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the home
   hero card (rounded corners) breaks the square, shadow-free rule.
 - The menu (phones up to `xl`) is a full-screen carbon overlay: its top row has the linen logo left and the
-  close button right (no Search, as the brand asked), and its items are centred both ways: About Us, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`; the brand removed Learn RISE), then a bronze Shop Now
+  close button right (no Search, as the brand asked), each opening exactly over the page header's logo and
+  hamburger (measured on open, so the home page's lower, inset row is matched too), and its items are centred both ways on the whole screen, not just the space under the top row: About Us, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`; the brand removed Learn RISE), then a bronze Shop Now
   button with carbon text, and nothing under it (the brand removed the social icons). While it
   is open the page's edges and theme colour turn carbon so the browser's bars match (iOS Safari keeps
   its top strip linen).

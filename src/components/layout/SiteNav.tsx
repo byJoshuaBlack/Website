@@ -189,6 +189,7 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
 
       <MenuOverlay
         ref={menu}
+        header={header}
         links={menuLinks}
         cta={shop}
         onLeave={leave}
