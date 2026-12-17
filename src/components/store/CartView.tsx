@@ -308,7 +308,7 @@ export function CartView({ catalog, zones, states, copy, policies }: Props) {
 
         <div className="mt-6">
           <label className="flex items-start gap-3 text-label">
-            <input type="checkbox" name="agree" required className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-pine)]" />
+            <input type="checkbox" name="agree" required className="mt-[calc((1lh-1rem)/2)] h-4 w-4 shrink-0 accent-[var(--color-pine)]" />
             <span>
               {copy.form.agreement}{" "}
               {policies.length === 0 && "policies"}

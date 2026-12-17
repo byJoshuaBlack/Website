@@ -195,7 +195,7 @@ export function BuyBook({ book, copy, policies }: Props) {
       </div>
 
       <label className="mt-6 flex items-start gap-3 text-label">
-        <input id="book-agree" type="checkbox" name="agree" required defaultChecked className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-pine)]" />
+        <input id="book-agree" type="checkbox" name="agree" required defaultChecked className="mt-[calc((1lh-1rem)/2)] h-4 w-4 shrink-0 accent-[var(--color-pine)]" />
         <span>
           {copy.agreement}{" "}
           {policies.length === 0 && "policies"}

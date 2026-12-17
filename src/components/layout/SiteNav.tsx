@@ -105,11 +105,6 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
   };
   const openSearch = () => show("search");
   // The search takes over the menu's history entry, so one Back still closes it.
-  const searchFromMenu = () => {
-    menu.current?.close();
-    show("search");
-  };
-
   return (
     <>
       <header
@@ -196,7 +191,6 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
         ref={menu}
         links={menuLinks}
         cta={shop}
-        onSearch={searchFromMenu}
         onLeave={leave}
         onHome={homeFromMenu}
         onClose={closed("menu")}

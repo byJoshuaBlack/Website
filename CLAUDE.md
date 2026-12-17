@@ -181,12 +181,12 @@ here. This site has no dark mode, no backend and no dashboard.
   accents; the brand chose it for small text too (the dates on the World page) over a darker bronze.
 - Header: below `lg`, on every page, the logo sits left and the hamburger far right, level with it, with the
   cart's bag just left of the hamburger once it holds something; the hamburger is drawn at 32px, its lines ending on the gutter. There is no floating bar: the brand removed
-  the glass dock that held Menu, Shop Now, cart and Search, so below `lg` Search and Shop Now are reached
-  from the menu. From `lg`, Menu sits left, the logo centred, and Search then Shop Now right; from `xl` the
+  the glass dock that held Menu, Shop Now, cart and Search, so below `lg` Shop Now is reached from the
+  menu and Search is not offered (the brand removed it from the menu). From `lg`, Menu sits left, the logo centred, and Search then Shop Now right; from `xl` the
   menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the home
   hero card (rounded corners) breaks the square, shadow-free rule.
-- The menu (phones up to `xl`) is a full-screen carbon overlay with linen logo and items, centred both
-  ways: About Us, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`; the brand removed Learn RISE), then a bronze Shop Now
+- The menu (phones up to `xl`) is a full-screen carbon overlay: its top row has the linen logo left and the
+  close button right (no Search, as the brand asked), and its items are centred both ways: About Us, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`; the brand removed Learn RISE), then a bronze Shop Now
   button with carbon text, and nothing under it (the brand removed the social icons). While it
   is open the page's edges and theme colour turn carbon so the browser's bars match (iOS Safari keeps
   its top strip linen).
