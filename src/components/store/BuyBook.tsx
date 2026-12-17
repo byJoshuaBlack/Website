@@ -50,17 +50,9 @@ function showForm() {
   form?.focus({ preventScroll: true });
 }
 
-/** Pay Now at the end of the book's text, below lg only. It leads back up to the form; the floating one stops at its
- *  marker, which stays at every width. */
-export function PayAtEnd({ label }: { label: string }) {
-  return (
-    <>
-      <button type="button" onClick={showForm} className={buttonClasses("pine", "default", "lg:hidden")}>
-        {label}
-      </button>
-      <span id={END_ID} aria-hidden="true" className="block" />
-    </>
-  );
+/** Where the floating pay button stops, at the end of the book's text; the brand removed the button that sat here. */
+export function PayBarStop() {
+  return <span id={END_ID} aria-hidden="true" className="block" />;
 }
 
 // The ebook's order form: name and email, then straight to Paystack. No cart, no delivery details.

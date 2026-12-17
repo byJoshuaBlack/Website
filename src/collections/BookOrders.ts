@@ -33,12 +33,12 @@ const resendLink: CollectionAfterChangeHook<BookOrder> = async ({ doc, req, oper
 
 export const BookOrders: CollectionConfig = {
   slug: "bookOrders",
-  labels: { singular: "Ebook order", plural: "Ebook orders" },
+  labels: { singular: "eBook order", plural: "eBook orders" },
   admin: {
     group: "Shop",
     useAsTitle: "reference",
     defaultColumns: ["reference", "status", "title", "customerName", "downloads", "createdAt"],
-    description: "Ebooks bought at /bookstore. Each order has its own download link, which expires soon after its first download.",
+    description: "eBooks bought at /bookstore. Each order has its own download link, which expires soon after its first download.",
   },
   access: {
     read: signedIn,

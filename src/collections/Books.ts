@@ -9,7 +9,7 @@ export const Books: CollectionConfig = {
     group: "Shop",
     useAsTitle: "title",
     defaultColumns: ["title", "price", "onSale", "_status"],
-    description: "Ebooks sold at /bookstore. The PDF itself lives under Book files, which visitors never see.",
+    description: "eBooks sold at /bookstore. The PDF itself lives under Book files, which visitors never see.",
   },
   orderable: true,
   versions: { drafts: true },
@@ -52,6 +52,13 @@ export const Books: CollectionConfig = {
       type: "row",
       fields: [
         { name: "price", type: "number", min: 0, admin: { description: "In naira, whole numbers." } },
+        {
+          name: "wasPrice",
+          label: "Price before the discount",
+          type: "number",
+          min: 0,
+          admin: { description: "Struck through before the price wherever it shows. Leave empty for no discount." },
+        },
         {
           name: "onSale",
           label: "On sale",

@@ -9,7 +9,7 @@ export const BookFiles: CollectionConfig = {
     group: "Shop",
     useAsTitle: "filename",
     defaultColumns: ["filename", "filesize", "updatedAt"],
-    description: "The ebooks' PDFs. Private: only signed-in admins and buyers' download links reach them.",
+    description: "The eBooks' PDFs. Private: only signed-in admins and buyers' download links reach them.",
   },
   access: { read: signedIn, create: signedIn, update: signedIn, delete: isAdmin },
   fields: [],

@@ -1,6 +1,7 @@
 import { ProductCard } from "@/components/product/ProductCard";
 import { StoreNotice } from "@/components/product/StoreNotice";
 import { BuyNow } from "@/components/store/BuyNow";
+import { Price } from "@/components/store/Price";
 import { Button } from "@/components/ui/Button";
 import { getBook, getBox, getContent, picture } from "@/content";
 import { formatPrice } from "@/lib/format";
@@ -22,6 +23,7 @@ export default async function CollectionPage() {
   const { bookstore, collection, checkout, shop, store, tileHint } = content;
   const box = getBox(content);
   const book = getBook(content);
+  const buyLabel = checkout.cart.buyLabel || checkout.cart.proceed;
   const deliveryFree = shop.zones.length > 0 && shop.zones.every((zone) => zone.fee === 0);
 
   return (
@@ -34,7 +36,8 @@ export default async function CollectionPage() {
             product={{
               slug: box.slug,
               name: box.name,
-              descriptor: box.descriptor,
+              // The brand asked for no line under either name here.
+              descriptor: "",
               price: box.price
                 ? [formatPrice(box.price), deliveryFree ? checkout.cart.priceNote : ""].filter(Boolean).join(" · ")
                 : undefined,
@@ -48,7 +51,7 @@ export default async function CollectionPage() {
           />
           <div className="mt-2">
             {shop.open && box.purchasable ? (
-              <BuyNow slug={box.slug} label={checkout.cart.proceed} max={shop.maxPerOrder} className={buy} />
+              <BuyNow slug={box.slug} label={buyLabel} max={shop.maxPerOrder} className={buy} />
             ) : (
               <StoreNotice status={store.status} note={store.note} />
             )}
@@ -62,8 +65,8 @@ export default async function CollectionPage() {
                 slug: book.slug,
                 href: "/bookstore",
                 name: bookstore.page.storeName || book.title,
-                descriptor: bookstore.page.format,
-                price: book.price && formatPrice(book.price),
+                descriptor: "",
+                price: book.price && <Price price={book.price} was={book.wasPrice} />,
                 picture: picture(book.cover),
               }}
               sizes={sizes.half}
@@ -74,7 +77,7 @@ export default async function CollectionPage() {
             <div className="mt-2">
               {book.onSale ? (
                 <Button href="/bookstore#book-form" variant="pine" className={buy}>
-                  {checkout.cart.proceed}
+                  {buyLabel}
                 </Button>
               ) : (
                 <StoreNotice status={bookstore.page.offSale} />

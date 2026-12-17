@@ -31,6 +31,10 @@ import * as migration_20261217_160000_bookstore_format_label from './20261217_16
 import * as migration_20261217_170000_book_sections from './20261217_170000_book_sections';
 import * as migration_20261217_180100_product_buy_label_copy from './20261217_180100_product_buy_label_copy';
 import * as migration_20261217_190100_pocket_power_copy from './20261217_190100_pocket_power_copy';
+import * as migration_20261217_195000_book_was_price from './20261217_195000_book_was_price';
+import * as migration_20261217_200000_pocket_power_description from './20261217_200000_pocket_power_description';
+import * as migration_20261217_210000_ebook_spelling from './20261217_210000_ebook_spelling';
+import * as migration_20261217_220000_ebook_discount_and_menu from './20261217_220000_ebook_discount_and_menu';
 
 export const migrations = [
   {
@@ -197,5 +201,25 @@ export const migrations = [
     up: migration_20261217_190100_pocket_power_copy.up,
     down: migration_20261217_190100_pocket_power_copy.down,
     name: '20261217_190100_pocket_power_copy',
+  },
+  {
+    up: migration_20261217_195000_book_was_price.up,
+    down: migration_20261217_195000_book_was_price.down,
+    name: '20261217_195000_book_was_price',
+  },
+  {
+    up: migration_20261217_200000_pocket_power_description.up,
+    down: migration_20261217_200000_pocket_power_description.down,
+    name: '20261217_200000_pocket_power_description',
+  },
+  {
+    up: migration_20261217_210000_ebook_spelling.up,
+    down: migration_20261217_210000_ebook_spelling.down,
+    name: '20261217_210000_ebook_spelling',
+  },
+  {
+    up: migration_20261217_220000_ebook_discount_and_menu.up,
+    down: migration_20261217_220000_ebook_discount_and_menu.down,
+    name: '20261217_220000_ebook_discount_and_menu',
   },
 ];

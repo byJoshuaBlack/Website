@@ -197,6 +197,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Under the sections on its page; hidden while empty.
+   */
   description?:
     | {
         line: string;
@@ -582,7 +585,7 @@ export interface Policy {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Ebooks sold at /bookstore. The PDF itself lives under Book files, which visitors never see.
+ * eBooks sold at /bookstore. The PDF itself lives under Book files, which visitors never see.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "books".
@@ -654,6 +657,10 @@ export interface Book {
    */
   price?: number | null;
   /**
+   * Struck through before the price wherever it shows. Leave empty for no discount.
+   */
+  wasPrice?: number | null;
+  /**
    * Shows the order form. Needs a price and a PDF. Admins can always test it.
    */
   onSale?: boolean | null;
@@ -667,7 +674,7 @@ export interface Book {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * The ebooks' PDFs. Private: only signed-in admins and buyers' download links reach them.
+ * The eBooks' PDFs. Private: only signed-in admins and buyers' download links reach them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bookFiles".
@@ -688,7 +695,7 @@ export interface BookFile {
   focalY?: number | null;
 }
 /**
- * Ebooks bought at /bookstore. Each order has its own download link, which expires soon after its first download.
+ * eBooks bought at /bookstore. Each order has its own download link, which expires soon after its first download.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bookOrders".
@@ -1239,6 +1246,7 @@ export interface BooksSelect<T extends boolean = true> {
             };
       };
   price?: T;
+  wasPrice?: T;
   onSale?: T;
   file?: T;
   articles?: T;
@@ -2228,7 +2236,7 @@ export interface Bookstore {
   page: {
     title: string;
     /**
-     * Such as "Ebook (PDF)".
+     * Such as "eBook (PDF)".
      */
     format: string;
     formTitle: string;

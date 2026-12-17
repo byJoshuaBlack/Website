@@ -17,10 +17,10 @@ here. This site has no dark mode, no backend and no dashboard.
   show the Store notice; Open swaps it for `BuyNow`: one pine Checkout pill (below `lg` as wide as
   checkout's Pay Now), which
   puts one in the cart (or keeps the quantity already there) and opens `/checkout`, the only place with a quantity stepper.
-  On product pages it reads Buy Now (Checkout's `buyLabel`), elsewhere Checkout (`proceed`). Product pages have no
+  It reads Buy Now (Checkout's `buyLabel`, falling back to `proceed`). Product pages have no
   breadcrumb, and the box's page no Contains line (squares keep Colour), as the brand asked. Under the price a product shows its
   Introduction paragraphs (`intro`), or its `summary` (kept for search engines) when it has none; Info & details
-  hides while empty, as the box's is.
+  and the description paragraphs hide while empty, as the box's are.
   Signed-in admins can use `/checkout` while the shop is closed, to test. Never send visitors to Instagram, WhatsApp or direct messages to order; `/ordering` (the
   menu's Orders and Enquiries) explains it.
 - The cart lives in the browser (`src/lib/cart.ts`, localStorage `jb-cart`). Once it holds
@@ -38,9 +38,9 @@ here. This site has no dark mode, no backend and no dashboard.
   `/checkout/complete?reference=…` and calls `POST /api/paystack/webhook` (HMAC SHA-512 signed); both
   run `finalizeOrder`, which verifies with Paystack and claims the order with one conditional D1
   UPDATE, so stock falls and emails go out exactly once. Delivery fees come from Shop settings' zones
-  (Abuja, then everywhere else). Pocket Power is ₦300,000 with delivery included: both zones are ₦0,
-  so prices read "₦300,000 · Delivery included" and checkout, the confirmation and emails say
-  "Included" instead of ₦0. Emails go through Cloudflare Email Sending (`EMAIL` binding) from
+  (Abuja, then everywhere else). Pocket Power is ₦300,000 and buyers pay delivery at checkout (₦5,000 in
+  Abuja, ₦10,000 elsewhere, as the brand set): delivery is not included. Only if every zone were ₦0
+  would prices add "· Delivery included" and checkout, the confirmation and emails say "Included". Emails go through Cloudflare Email Sending (`EMAIL` binding) from
   orders@byjoshuablack.com; a failed email never blocks an order. The brand's order alert goes, as one
   email, to Shop settings' alert address and any under "Also send order alerts to" (`alertEmails`).
 - Each delivery zone carries a delivery time (`estimate`: Abuja within 24 hours, or 48 hours at the latest;
@@ -57,22 +57,22 @@ here. This site has no dark mode, no backend and no dashboard.
   Paystack adds `trxref` and `reference` to the return address, so the site's callback carries none.
 - The bookstore (`/bookstore`, left out of the menu at the brand's request; reached from Get eBook, the
   articles' cards and search) sells the ebook *Dress Classy Without
-  Guessing* (₦10,000) on its own `onSale` switch, not Shop settings' status. Books, Book files and
-  Ebook orders live under Shop; the page shows the first published book, and every
-  article ends with its card (`BookCard`) and, under it rather than inside, a pine Get Ebook button, both as wide as Pay Now on phones and centred together; the Pocket Power page
-  carries the same card with Get Ebook as a text link. A book's old `articles` field is hidden. The cover fills its side of the page edge to edge, its column taking the cover's 2:3
+  Guessing* (₦10,000, shown after ₦15,000 struck through: the book's `wasPrice`, drawn by `Price` wherever
+  its price shows) on its own `onSale` switch, not Shop settings' status. Books, Book files and
+  eBook orders live under Shop; the page shows the first published book, and every
+  article ends with its card (`BookCard`) and, under it rather than inside, a pine Get eBook button, both as wide as Pay Now on phones and centred together; the Pocket Power page
+  carries the same card with Get eBook as a text link. A book's old `articles` field is hidden. The cover fills its side of the page edge to edge, its column taking the cover's 2:3
   shape so nothing is cropped (`cover-columns`), with no visible title or subtitle (the title stays for screen readers as an `sr-only` h1): the
   column opens with the price, then the book's Introduction paragraphs (`intro`; the short `summary`, capped at
   240 characters, stays for search engines and shows only when there is no introduction). Under the form are two
-  collapsible sections, What's inside and Format & delivery, then only the end button (below `lg`; from `lg` it is hidden and the floating one stops at its
-  marker): the brand removed the
-  Ordering section and the description paragraphs after them (their fields stay, hidden). The store's cover has rounded corners, like the home page's Pocket Power
+  collapsible sections, What's inside and Format & delivery, and nothing after them: the brand removed the
+  end button, the Ordering section and the description paragraphs after them (their fields stay, hidden). The store's cover has rounded corners, like the home page's Pocket Power
   photo (`photo-round`); the bookstore's own edge-to-edge cover and the small card's (`BookCard`) stay square,
   as the brand asked. Buyers give
   first name and email; last name is optional, and the policies box starts ticked, as the brand asked
   (`BuyBook`). Its pay buttons read Get Your eBook (`payLabel`; the main checkout keeps Pay Now). While the page is scrolled (never at its top, where it covered the text) and no part of the form is on screen, that pill floats at the foot of the window
-  (`data-pay-bar`) and scrolls back to it; it stops at a second one set under the description
-  (`PayAtEnd`, which also scrolls up to the form) and never shows below that; `POST /api/bookstore/checkout` records an ebook order (`JB-BK-…`) and goes to Paystack,
+  (`data-pay-bar`) and scrolls back to it; it stops at an unseen marker under the
+  sections (`PayBarStop`) and never shows below that; `POST /api/bookstore/checkout` records an ebook order (`JB-BK-…`) and goes to Paystack,
   which returns to `/bookstore/complete`; `finalizeBookOrder` (`src/store/books.ts`) claims it once,
   gives it a random download token and emails the link and invoice (`sendBookEmails`). The webhook
   routes `JB-BK-` references there. `/api/books` is the collection's own API, so endpoints live under
@@ -99,7 +99,7 @@ here. This site has no dark mode, no backend and no dashboard.
   when tapped (`CopyText`). Its copy never mentions ordering.
 - Prices show once the shop is Open (or earlier with `showPrices` in Site settings).
 - The store at `/collection` shows the Pocket Power box and the ebook, side by side from `md` and one
-  under the other on phones, each with its own pine Checkout (centred, at most Pay Now's 320px): the box's is `BuyNow`, the ebook's opens the
+  under the other on phones, each with its own pine Buy Now (`buyLabel`, centred, at most Pay Now's 320px) and no line under its name: the box's is `BuyNow`, the ebook's opens the
   bookstore's form (`/bookstore#book-form`). Both photos take the cover's 2:3 shape, so the cover fills its frame
   uncropped and the box's photo loses only its side margins; both have rounded corners (`photo-round`). The ebook's card is named by the bookstore's
   `storeName` ("eBook: Dress Classy Without Guessing"), falling back to the book's title. The box's card (photo, name, price) leads to the box's page, with the tiles' hover (pointer cursor and soft shade) but the
@@ -167,8 +167,9 @@ here. This site has no dark mode, no backend and no dashboard.
 - Brand type: headings in Tusker Grotesk, uppercase only (`heading-*`, `display`); body copy in
   Inter Regular at 1.4 leading, tightened twice at the brand's request (from 1.85, then 1.6) (`copy`, `copy-lg`; `quote` in Inter italic), the same as
   interface text; accents in Brilliant Signature (`script`). The brand dropped Libre Baskerville.
+- The book is always spelled "eBook" in what visitors read and in emails (never "Ebook" or "ebook").
 - Inter is used at weight 400, except that buttons (`Button`) are bold (700). Buttons and the store notice are in sentence case as written in content
-  ("Shop Now", "Get Ebook", "Buy Pocket Power", each set as the brand writes it), never forced to capitals; menu links stay in capitals. Full-width buttons set their text at 18px on phones and 16px from `md`, larger than the 13px label size. Do not add `font-medium` or any other weight.
+  ("Shop Now", "Get eBook", "Buy Pocket Power", each set as the brand writes it), never forced to capitals; menu links stay in capitals. Full-width buttons set their text at 18px on phones and 16px from `md`, larger than the 13px label size. Do not add `font-medium` or any other weight.
 - Lists use round bullets (`Bullets`, and `ArticleBody` for articles and policies), never dashes.
 - Every dropdown uses `Select` (`src/components/ui/Select.tsx`), never the browser's own `<select>`:
   a square list with a carbon hairline on linen, the chosen item in pine with a pine dot. It opens
@@ -185,7 +186,7 @@ here. This site has no dark mode, no backend and no dashboard.
   menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the home
   hero card (rounded corners) breaks the square, shadow-free rule.
 - The menu (phones up to `xl`) is a full-screen carbon overlay with linen logo and items, centred both
-  ways: About Us, Learn RISE, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`), then a bronze Shop Now
+  ways: About Us, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`; the brand removed Learn RISE), then a bronze Shop Now
   button with carbon text, and nothing under it (the brand removed the social icons). While it
   is open the page's edges and theme colour turn carbon so the browser's bars match (iOS Safari keeps
   its top strip linen).
@@ -204,7 +205,7 @@ here. This site has no dark mode, no backend and no dashboard.
   header whose items turn linen, and Shop Now turns to a linen button (`over-hero`, `over-photo`).
   Once the page scrolls, the header returns to linen with dark items. On phones on the home page the
   logo, bag and hamburger are carbon (the hero photo is bright behind them) and line up with the edges
-  of Get Ebook and the RISE panel (`on-home`).
+  of Get eBook and the RISE panel (`on-home`).
 - Anything that moves on its own has a static layout under the `still` variant (reduced motion or
   no script).
 - The home page is the hero, the Pocket Power banner (text, then photo on phones; text left, photo
@@ -233,7 +234,7 @@ here. This site has no dark mode, no backend and no dashboard.
   head just under the left-hand logo, as far as the frame's height allows with his hands ending where
   the headline begins (shorter phones stop sooner). It fades into carbon just below his hands (its
   frame has no placeholder colour there), so the headline sits on carbon. The description sits 16px
-  under the headline (the brand asked for more room than the earlier 4px), and Get Ebook is 16px
+  under the headline (the brand asked for more room than the earlier 4px), and Get eBook is 16px
   below it, like the RISE panel below the button.
   (The brand tried its own 4:5 crop and went back to this one.) From `md` it is zoomed to roughly waist up.
 - Borrow Armani's layout, never its assets, fonts or copy.

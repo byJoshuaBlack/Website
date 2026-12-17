@@ -6,6 +6,7 @@ import { ProductGallery, ProductThumbs } from "@/components/product/ProductGalle
 import { StoreNotice } from "@/components/product/StoreNotice";
 import { BookCard } from "@/components/store/BookCard";
 import { BuyNow } from "@/components/store/BuyNow";
+import { Price } from "@/components/store/Price";
 import { Accordion, type AccordionItem } from "@/components/ui/Accordion";
 import { Bullets } from "@/components/ui/Bullets";
 import { Frame } from "@/components/ui/Frame";
@@ -138,11 +139,13 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
               <Accordion items={accordion} />
             </div>
 
-            <div className="copy mt-6 space-y-4 text-mute">
-              {product.description.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            {product.description.length > 0 && (
+              <div className="copy mt-6 space-y-4 text-mute">
+                {product.description.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            )}
 
             {isPiece && (
               <Link href={`/collection/${box.slug}`} className="group mt-8 flex items-center gap-4 bg-paper p-3">
@@ -156,7 +159,7 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
             {product.kind === "set" && book && (
               <BookCard
                 title={book.title}
-                price={book.price && formatPrice(book.price)}
+                price={book.price && <Price price={book.price} was={book.wasPrice} />}
                 link={bookstore.page.cardLink}
                 picture={picture(book.cover)}
                 className="mt-8 bg-paper"

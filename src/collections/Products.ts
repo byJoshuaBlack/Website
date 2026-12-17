@@ -51,7 +51,7 @@ export const productFields: Field[] = [
     label: "Introduction paragraphs",
     description: "Under the price on its own page, in place of the summary.",
   }),
-  lines("description", { long: true, minRows: 1, label: "Description paragraphs" }),
+  lines("description", { long: true, label: "Description paragraphs", description: "Under the sections on its page; hidden while empty." }),
   lines("details", { label: "Info & details", description: "Hidden on the page while empty." }),
   lines("care", { label: "Product care", description: "Hidden on the page while empty." }),
   image("tile", { label: "Card photo", description: "Shown in the store's grid." }),

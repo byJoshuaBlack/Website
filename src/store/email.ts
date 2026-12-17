@@ -194,8 +194,8 @@ export async function sendBookEmails(payload: BasePayload, order: BookOrder, { n
     from,
     to: teamAddresses(shop),
     replyTo: order.email,
-    subject: `New ebook order ${order.reference}: ${naira(order.price)}`,
-    text: [heading, `1 × ${order.title}: ${naira(order.price)}`, `Buyer: ${order.customerName}`, `Email: ${order.email}`, "", "See it in the admin under Shop → Ebook orders."].join("\n"),
+    subject: `New eBook order ${order.reference}: ${naira(order.price)}`,
+    text: [heading, `1 × ${order.title}: ${naira(order.price)}`, `Buyer: ${order.customerName}`, `Email: ${order.email}`, "", "See it in the admin under Shop → eBook orders."].join("\n"),
     attachments,
   });
 }

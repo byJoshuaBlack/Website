@@ -183,7 +183,7 @@ export async function serveDownload(payload: BasePayload, token: string, origin:
   const object = file?.filename && bucket ? await bucket.get([file._objectKey, file.filename].filter(Boolean).join("/")) : null;
   if (!object) {
     payload.logger.error({ msg: `Ebook order ${order.reference}: no PDF to serve` });
-    return new Response("The ebook could not be found. Please email us and we will send it.", { status: 404 });
+    return new Response("The eBook could not be found. Please email us and we will send it.", { status: 404 });
   }
 
   await db.prepare("UPDATE book_orders SET downloads = coalesce(downloads, 0) + 1 WHERE id = ?").bind(order.id).run();

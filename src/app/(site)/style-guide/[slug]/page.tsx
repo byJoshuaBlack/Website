@@ -6,6 +6,7 @@ import { Tile } from "@/components/editorial/Tile";
 import { TileGrid } from "@/components/editorial/TileGrid";
 import { ProductCard } from "@/components/product/ProductCard";
 import { BookCard } from "@/components/store/BookCard";
+import { Price } from "@/components/store/Price";
 import { Button } from "@/components/ui/Button";
 import { Frame } from "@/components/ui/Frame";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -81,7 +82,7 @@ export default async function ArticlePage(props: PageProps<"/style-guide/[slug]"
             <div className="mx-auto mt-12 max-w-xs">
               <BookCard
                 title={book.title}
-                price={book.price && formatPrice(book.price)}
+                price={book.price && <Price price={book.price} was={book.wasPrice} />}
                 picture={picture(book.cover)}
                 className="bg-tile"
               />

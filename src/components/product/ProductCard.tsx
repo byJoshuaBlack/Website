@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { HoverHint } from "@/components/editorial/HoverHint";
 import { Frame } from "@/components/ui/Frame";
@@ -12,7 +13,7 @@ export type ProductCardData = {
   name: string;
   descriptor: string;
   number?: string;
-  price?: string;
+  price?: ReactNode;
   picture: Picture;
 };
 
@@ -41,9 +42,11 @@ export function ProductCard({ product, sizes, eager, hint, aspect, rounded }: Pr
             {product.name}
           </Link>
         </h3>
-        <p className="truncate text-label text-mute">
-          {product.number ? `No. ${product.number} · ${product.descriptor}` : product.descriptor}
-        </p>
+        {(product.number || product.descriptor) && (
+          <p className="truncate text-label text-mute">
+            {product.number ? `No. ${product.number} · ${product.descriptor}` : product.descriptor}
+          </p>
+        )}
         {product.price && <p className="mt-1 text-label">{product.price}</p>}
       </div>
     </article>

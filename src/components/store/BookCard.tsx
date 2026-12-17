@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Frame } from "@/components/ui/Frame";
 import type { Picture } from "@/content/types";
@@ -6,7 +7,7 @@ import { sizes } from "@/lib/sizes";
 
 type Props = {
   title: string;
-  price?: string;
+  price?: ReactNode;
   /** A text link under the price. Leave out when a button follows the card. */
   link?: string;
   picture: Picture;

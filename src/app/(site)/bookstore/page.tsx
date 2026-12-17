@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoreNotice } from "@/components/product/StoreNotice";
 import { AdminOnly } from "@/components/store/AdminOnly";
-import { BuyBook, PayAtEnd } from "@/components/store/BuyBook";
+import { BuyBook, PayBarStop } from "@/components/store/BuyBook";
+import { Price } from "@/components/store/Price";
 import { Accordion, type AccordionItem } from "@/components/ui/Accordion";
 import { Bullets } from "@/components/ui/Bullets";
 import { Frame } from "@/components/ui/Frame";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { getBook, getContent, picture } from "@/content";
-import { formatPrice } from "@/lib/format";
 import { absoluteUrl } from "@/lib/seo";
 import { sizes } from "@/lib/sizes";
 
@@ -81,7 +81,12 @@ export default async function BookstorePage() {
             {book.title}
           </h1>
           <p className="text-label">
-            {book.price ? `${formatPrice(book.price)} · ` : ""}
+            {book.price && (
+              <>
+                <Price price={book.price} was={book.wasPrice} />
+                {" · "}
+              </>
+            )}
             <span className="text-mute">{page.format}</span>
           </p>
           <div className="copy mt-5 max-w-md space-y-4 text-mute">
@@ -97,9 +102,7 @@ export default async function BookstorePage() {
           <div className="mt-12 max-w-md">
             <Accordion items={accordion} />
           </div>
-          <div className="mt-10 max-w-sm lg:mt-0">
-            {book.onSale ? <PayAtEnd label={page.payLabel} /> : <AdminOnly fallback={null}><PayAtEnd label={page.payLabel} /></AdminOnly>}
-          </div>
+          <PayBarStop />
         </section>
       </div>
 

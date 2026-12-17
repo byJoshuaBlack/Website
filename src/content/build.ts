@@ -147,7 +147,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
     policies: policies.docs.map((doc) => normalize(doc) as unknown as Content["policies"][number]),
     books: books.docs.map((doc) => {
       // The PDF stays private: pages only learn whether one is attached.
-      const { price, file, onSale, ...book } = doc;
+      const { price, wasPrice, file, onSale, ...book } = doc;
       const forSale = onSale === true && Boolean(file);
       const visible = typeof price === "number" && price > 0 && (forSale || site.showPrices);
       return {
@@ -159,6 +159,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
         onSale: forSale,
         articles: undefined,
         ...(visible ? { price: { amount: price, currency: "NGN" } } : {}),
+        ...(visible && typeof wasPrice === "number" && wasPrice > price ? { wasPrice: { amount: wasPrice, currency: "NGN" } } : {}),
       } as unknown as Book;
     }),
     bookstore: bookstore as unknown as Content["bookstore"],

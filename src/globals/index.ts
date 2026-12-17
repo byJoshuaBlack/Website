@@ -521,7 +521,7 @@ const Bookstore = page(
         type: "row",
         fields: [
           { name: "title", label: "Page title (for search engines)", type: "text", required: true },
-          { name: "format", label: "Beside the price", type: "text", required: true, admin: { description: "Such as \"Ebook (PDF)\"." } },
+          { name: "format", label: "Beside the price", type: "text", required: true, admin: { description: "Such as \"eBook (PDF)\"." } },
         ],
       },
       {
@@ -543,7 +543,7 @@ const Bookstore = page(
         ],
       },
       { name: "ordering", type: "textarea", required: true, admin: { hidden: true } },
-      { name: "cardLink", label: "Link on the ebook's card", type: "text", required: true },
+      { name: "cardLink", label: "Link on the eBook's card", type: "text", required: true },
       {
         name: "storeName",
         label: "Name on the store's card",
@@ -588,7 +588,7 @@ const Bookstore = page(
       },
       { name: "downloadLabel", label: "Download button (email and download page)", type: "text", required: true },
     ]),
-    group("email", "Ebook email", [
+    group("email", "eBook email", [
       { name: "subject", type: "text", required: true },
       { name: "intro", type: "textarea", required: true },
       { name: "newLinkIntro", label: "Intro when an admin sends a new link", type: "textarea", required: true },

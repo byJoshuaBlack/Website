@@ -238,6 +238,8 @@ export type Book = {
   cover: ImageRef;
   /** Shown while the book is on sale, or earlier if Site settings asks for prices. */
   price?: Money;
+  /** The price before the discount, struck through beside it. */
+  wasPrice?: Money;
   onSale: boolean;
 };
 
