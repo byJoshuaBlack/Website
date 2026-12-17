@@ -184,13 +184,28 @@ export interface Product {
    * Its colour, or what the box holds.
    */
   descriptor: string;
+  /**
+   * For search engines and link previews; shown on its page only when there is no introduction.
+   */
   summary: string;
+  /**
+   * Under the price on its own page, in place of the summary.
+   */
+  intro?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
   description?:
     | {
         line: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Hidden on the page while empty.
+   */
   details?:
     | {
         line: string;
@@ -578,7 +593,19 @@ export interface Book {
   title: string;
   slug: string;
   subtitle?: string | null;
+  /**
+   * For search engines and link previews; shown on the page only when there is no introduction.
+   */
   summary: string;
+  /**
+   * Under the price on the bookstore page.
+   */
+  intro?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
   description?:
     | {
         line: string;
@@ -854,6 +881,12 @@ export interface ProductsSelect<T extends boolean = true> {
   number?: T;
   descriptor?: T;
   summary?: T;
+  intro?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
   description?:
     | T
     | {
@@ -1167,6 +1200,12 @@ export interface BooksSelect<T extends boolean = true> {
   slug?: T;
   subtitle?: T;
   summary?: T;
+  intro?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
   description?:
     | T
     | {
@@ -2118,6 +2157,10 @@ export interface Checkout {
     proceed: string;
     title: string;
     payLabel: string;
+    /**
+     * Leave empty to use the button beside the quantity.
+     */
+    buyLabel?: string | null;
     intro?: string | null;
     empty: string;
     continueShopping: string;
@@ -2197,6 +2240,10 @@ export interface Bookstore {
     orderingTitle: string;
     ordering: string;
     cardLink: string;
+    /**
+     * Shown on the Shop Now page. Leave empty to use the book's title.
+     */
+    storeName?: string | null;
   };
   link: {
     hours: number;
@@ -2801,6 +2848,7 @@ export interface CheckoutSelect<T extends boolean = true> {
         proceed?: T;
         title?: T;
         payLabel?: T;
+        buyLabel?: T;
         intro?: T;
         empty?: T;
         continueShopping?: T;
@@ -2876,6 +2924,7 @@ export interface BookstoreSelect<T extends boolean = true> {
         orderingTitle?: T;
         ordering?: T;
         cardLink?: T;
+        storeName?: T;
       };
   link?:
     | T

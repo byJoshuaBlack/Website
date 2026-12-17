@@ -56,7 +56,7 @@ function related(product: Product, box: Product, squares: Product[]): Product[] 
 export default async function ProductPage(props: PageProps<"/collection/[slug]">) {
   const { slug } = await props.params;
   const content = await getContent();
-  const { checkout, collection, shop, site, store, bookstore } = content;
+  const { checkout, shop, site, store, bookstore } = content;
   const product = getProduct(content, slug);
   if (!product) notFound();
   const box = getBox(content);
@@ -67,7 +67,7 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
   const isPiece = product.kind === "piece";
 
   const accordion: AccordionItem[] = [
-    { title: "Info & details", content: <Bullets items={product.details} />, open: true },
+    ...(product.details.length > 0 ? [{ title: "Info & details", content: <Bullets items={product.details} />, open: true }] : []),
     ...(product.care.length > 0 ? [{ title: "Product care", content: <Bullets items={product.care} /> }] : []),
     { title: "Ordering", content: <p>{store.details}</p> },
   ];
@@ -88,25 +88,31 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
             <h1 id="product-name" className="heading-md">
               {product.name}
             </h1>
-            <p className="mt-5 text-label text-mute">
-              <span className="text-ink">{isPiece ? "Colour" : "Contains"}: </span>
-              <span>{isPiece ? product.descriptor : "Ten pocket squares"}</span>
-            </p>
+            {isPiece && (
+              <p className="mt-5 text-label text-mute">
+                <span className="text-ink">Colour: </span>
+                <span>{product.descriptor}</span>
+              </p>
+            )}
             {product.price && (
-              <p className="mt-2 text-label">
+              <p className={cn("text-label", isPiece ? "mt-2" : "mt-5")}>
                 {formatPrice(product.price)}
                 {shop.zones.length > 0 && shop.zones.every((zone) => zone.fee === 0) && (
                   <span className="text-mute"> · {checkout.cart.priceNote}</span>
                 )}
               </p>
             )}
-            <p className="copy mt-5 max-w-sm text-mute">{product.summary}</p>
+            <div className="copy mt-5 max-w-sm space-y-4 text-mute">
+              {(product.intro.length ? product.intro : [product.summary]).map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
 
             <div className="mt-8 max-w-sm">
               {shop.open && product.purchasable ? (
                 <BuyNow
                   slug={product.slug}
-                  label={checkout.cart.proceed}
+                  label={checkout.cart.buyLabel || checkout.cart.proceed}
                   max={shop.maxPerOrder}
                   className="max-sm:mx-auto"
                 />
@@ -118,25 +124,6 @@ export default async function ProductPage(props: PageProps<"/collection/[slug]">
               )}
             </div>
 
-            <nav aria-label="Breadcrumb" className="mt-10 lg:mt-auto">
-              <ol className="flex flex-wrap gap-x-2 text-tiny text-mute">
-                <li>
-                  <Link href="/" className="link-line-in">
-                    Home
-                  </Link>
-                  <span aria-hidden="true"> /</span>
-                </li>
-                <li>
-                  <Link href="/collection" className="link-line-in">
-                    {collection.title}
-                  </Link>
-                  <span aria-hidden="true"> /</span>
-                </li>
-                <li aria-current="page" className="text-ink">
-                  {product.name}
-                </li>
-              </ol>
-            </nav>
           </section>
 
           <section

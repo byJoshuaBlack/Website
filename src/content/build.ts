@@ -127,6 +127,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
       // Prices show once the shop opens, or earlier if Site settings asks for them.
       const visible = typeof price === "number" && price > 0 && (shop.open || site.showPrices);
       return {
+        intro: [],
         care: [],
         details: [],
         ...product,
@@ -150,6 +151,7 @@ export async function buildContent(payload: BasePayload): Promise<Content> {
       const forSale = onSale === true && Boolean(file);
       const visible = typeof price === "number" && price > 0 && (forSale || site.showPrices);
       return {
+        intro: [],
         description: [],
         contents: [],
         details: [],

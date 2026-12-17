@@ -1,7 +1,8 @@
 import { ProductCard } from "@/components/product/ProductCard";
 import { StoreNotice } from "@/components/product/StoreNotice";
 import { BuyNow } from "@/components/store/BuyNow";
-import { getBox, getContent, picture } from "@/content";
+import { Button } from "@/components/ui/Button";
+import { getBook, getBox, getContent, picture } from "@/content";
 import { formatPrice } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { sizes } from "@/lib/sizes";
@@ -11,45 +12,76 @@ export async function generateMetadata() {
   return pageMetadata({ title: collection.title, description: collection.intro, path: "/collection", siteName: site.name });
 }
 
-// Only the Pocket Power box is sold, so the store shows it alone; the squares keep their own pages.
+const buy = "mx-auto max-w-xs";
+// Both photos take the ebook cover's 2:3 shape, so the cover fills its frame and the cards match.
+const cover = "aspect-[2/3]";
+
+// The store sells the Pocket Power box and the ebook: side by side from md, one under the other on phones.
 export default async function CollectionPage() {
   const content = await getContent();
-  const { collection, checkout, shop, store, tileHint } = content;
+  const { bookstore, collection, checkout, shop, store, tileHint } = content;
   const box = getBox(content);
+  const book = getBook(content);
   const deliveryFree = shop.zones.length > 0 && shop.zones.every((zone) => zone.fee === 0);
 
   return (
     <>
       {/* The brand asked for no visible title; screen readers and search engines still get one. */}
       <h1 className="sr-only">{collection.title}</h1>
-      <div className="gutter mx-auto max-w-xl pb-16 pt-6 md:pt-12 lg:pb-24">
-        <ProductCard
-          product={{
-            slug: box.slug,
-            kind: box.kind,
-            name: box.name,
-            descriptor: box.descriptor,
-            price: box.price
-              ? [formatPrice(box.price), deliveryFree ? checkout.cart.priceNote : ""].filter(Boolean).join(" · ")
-              : undefined,
-            picture: picture(box.tile),
-          }}
-          sizes={sizes.half}
-          eager
-          hint={tileHint}
-        />
-        <div className="mx-auto mt-2 max-w-sm">
-          {shop.open && box.purchasable ? (
-            <BuyNow
-              slug={box.slug}
-              label={checkout.cart.proceed}
-              max={shop.maxPerOrder}
-              className="mx-auto"
-            />
-          ) : (
-            <StoreNotice status={store.status} note={store.note} />
-          )}
+      <div className="gutter mx-auto grid max-w-xl gap-y-14 pb-16 pt-6 md:max-w-5xl md:grid-cols-2 md:gap-x-8 md:pt-12 lg:pb-24">
+        <div className="self-start">
+          <ProductCard
+            product={{
+              slug: box.slug,
+              name: box.name,
+              descriptor: box.descriptor,
+              price: box.price
+                ? [formatPrice(box.price), deliveryFree ? checkout.cart.priceNote : ""].filter(Boolean).join(" · ")
+                : undefined,
+              picture: picture(box.tile),
+            }}
+            sizes={sizes.half}
+            eager
+            hint={tileHint}
+            aspect={cover}
+            rounded
+          />
+          <div className="mt-2">
+            {shop.open && box.purchasable ? (
+              <BuyNow slug={box.slug} label={checkout.cart.proceed} max={shop.maxPerOrder} className={buy} />
+            ) : (
+              <StoreNotice status={store.status} note={store.note} />
+            )}
+          </div>
         </div>
+
+        {book && (
+          <div className="self-start">
+            <ProductCard
+              product={{
+                slug: book.slug,
+                href: "/bookstore",
+                name: bookstore.page.storeName || book.title,
+                descriptor: bookstore.page.format,
+                price: book.price && formatPrice(book.price),
+                picture: picture(book.cover),
+              }}
+              sizes={sizes.half}
+              hint={tileHint}
+              aspect={cover}
+              rounded
+            />
+            <div className="mt-2">
+              {book.onSale ? (
+                <Button href="/bookstore#book-form" variant="pine" className={buy}>
+                  {checkout.cart.proceed}
+                </Button>
+              ) : (
+                <StoreNotice status={bookstore.page.offSale} />
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

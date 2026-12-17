@@ -43,6 +43,7 @@ export type Product = {
   name: string;
   descriptor: string;
   summary: string;
+  intro: string[];
   description: string[];
   details: string[];
   care: string[];
@@ -182,6 +183,7 @@ export type ShopContent = {
 export type CheckoutContent = {
   cart: {
     proceed: string;
+    buyLabel?: string | null;
     title: string;
     payLabel: string;
     intro?: string;
@@ -229,6 +231,7 @@ export type Book = {
   title: string;
   subtitle?: string;
   summary: string;
+  intro: string[];
   description: string[];
   contents: string[];
   details: string[];
@@ -251,6 +254,7 @@ export type BookstoreContent = {
     orderingTitle: string;
     ordering: string;
     cardLink: string;
+    storeName?: string | null;
   };
   link: { hours: number; expiryNote: string; expiredTitle: string; expiredText: string };
   complete: { paidText: string; downloadLabel: string };

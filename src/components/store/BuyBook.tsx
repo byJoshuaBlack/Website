@@ -50,12 +50,16 @@ function showForm() {
   form?.focus({ preventScroll: true });
 }
 
-/** Pay Now at the end of the book's text. It leads back up to the form, and the floating one stops here. */
+/** Pay Now at the end of the book's text, below lg only. It leads back up to the form; the floating one stops at its
+ *  marker, which stays at every width. */
 export function PayAtEnd({ label }: { label: string }) {
   return (
-    <button type="button" id={END_ID} onClick={showForm} className={buttonClasses("pine")}>
-      {label}
-    </button>
+    <>
+      <button type="button" onClick={showForm} className={buttonClasses("pine", "default", "lg:hidden")}>
+        {label}
+      </button>
+      <span id={END_ID} aria-hidden="true" className="block" />
+    </>
   );
 }
 
@@ -72,18 +76,24 @@ export function BuyBook({ book, copy, policies }: Props) {
     return () => window.removeEventListener("pageshow", restore);
   }, []);
 
-  // Pay Now floats at the foot of the window while the form is off screen, until the page's own Pay Now
-  // under the text rises to the same spot. The tall top margin counts that one as reached from then on.
+  // Pay Now floats at the foot of the window while the page is scrolled and the form off screen, until the
+  // end marker under the text rises to the same spot (the tall top margin keeps it reached).
   const form = useRef<HTMLFormElement>(null);
   const [formSeen, setFormSeen] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
-  const floating = !formSeen && !atEnd;
+  const [scrolled, setScrolled] = useState(false);
+  const floating = scrolled && !formSeen && !atEnd;
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 0);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
   useEffect(() => {
     if (!form.current) return;
     const formObserver = new IntersectionObserver(([entry]) => setFormSeen(entry.isIntersecting), { rootMargin: "-72px 0px -88px" });
-    const endObserver = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.99), {
+    const endObserver = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting), {
       rootMargin: "100000px 0px -16px",
-      threshold: 0.99,
     });
     formObserver.observe(form.current);
     const end = document.getElementById(END_ID);

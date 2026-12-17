@@ -17,6 +17,10 @@ here. This site has no dark mode, no backend and no dashboard.
   show the Store notice; Open swaps it for `BuyNow`: one pine Checkout pill (below `lg` as wide as
   checkout's Pay Now), which
   puts one in the cart (or keeps the quantity already there) and opens `/checkout`, the only place with a quantity stepper.
+  On product pages it reads Buy Now (Checkout's `buyLabel`), elsewhere Checkout (`proceed`). Product pages have no
+  breadcrumb, and the box's page no Contains line (squares keep Colour), as the brand asked. Under the price a product shows its
+  Introduction paragraphs (`intro`), or its `summary` (kept for search engines) when it has none; Info & details
+  hides while empty, as the box's is.
   Signed-in admins can use `/checkout` while the shop is closed, to test. Never send visitors to Instagram, WhatsApp or direct messages to order; `/ordering` (the
   menu's Orders and Enquiries) explains it.
 - The cart lives in the browser (`src/lib/cart.ts`, localStorage `jb-cart`). Once it holds
@@ -51,15 +55,23 @@ here. This site has no dark mode, no backend and no dashboard.
   (`ThumbsUp`, CSS only: it draws itself, then loops a jiggle and a gap running round the line), says the details went to the buyer's email, lists the order, and
   ends with a pine Go to home page button. It never leaves on its own: the brand removed an earlier 8-second redirect.
   Paystack adds `trxref` and `reference` to the return address, so the site's callback carries none.
-- The bookstore (`/bookstore`, in the menu after Articles) sells the ebook *Dress Classy Without
+- The bookstore (`/bookstore`, left out of the menu at the brand's request; reached from Get eBook, the
+  articles' cards and search) sells the ebook *Dress Classy Without
   Guessing* (₦10,000) on its own `onSale` switch, not Shop settings' status. Books, Book files and
   Ebook orders live under Shop; the page shows the first published book, and every
   article ends with its card (`BookCard`) and, under it rather than inside, a pine Get Ebook button, both as wide as Pay Now on phones and centred together; the Pocket Power page
   carries the same card with Get Ebook as a text link. A book's old `articles` field is hidden. The cover fills its side of the page edge to edge, its column taking the cover's 2:3
-  shape so nothing is cropped (`cover-columns`), with no "Bookstore" line above the title. Buyers give
+  shape so nothing is cropped (`cover-columns`), with no visible title or subtitle (the title stays for screen readers as an `sr-only` h1): the
+  column opens with the price, then the book's Introduction paragraphs (`intro`; the short `summary`, capped at
+  240 characters, stays for search engines and shows only when there is no introduction). Under the form are two
+  collapsible sections, What's inside and Format & delivery, then only the end button (below `lg`; from `lg` it is hidden and the floating one stops at its
+  marker): the brand removed the
+  Ordering section and the description paragraphs after them (their fields stay, hidden). The store's cover has rounded corners, like the home page's Pocket Power
+  photo (`photo-round`); the bookstore's own edge-to-edge cover and the small card's (`BookCard`) stay square,
+  as the brand asked. Buyers give
   first name and email; last name is optional, and the policies box starts ticked, as the brand asked
-  (`BuyBook`). While no part of the form is on screen a Pay Now pill floats at the foot of the window
-  (`data-pay-bar`) and scrolls back to it; it stops at a second Pay Now set under the description
+  (`BuyBook`). Its pay buttons read Get Your eBook (`payLabel`; the main checkout keeps Pay Now). While the page is scrolled (never at its top, where it covered the text) and no part of the form is on screen, that pill floats at the foot of the window
+  (`data-pay-bar`) and scrolls back to it; it stops at a second one set under the description
   (`PayAtEnd`, which also scrolls up to the form) and never shows below that; `POST /api/bookstore/checkout` records an ebook order (`JB-BK-…`) and goes to Paystack,
   which returns to `/bookstore/complete`; `finalizeBookOrder` (`src/store/books.ts`) claims it once,
   gives it a random download token and emails the link and invoice (`sendBookEmails`). The webhook
@@ -86,8 +98,11 @@ here. This site has no dark mode, no backend and no dashboard.
   opens `mailto:` `site.contact.email` (hi@byjoshuablack.com), with a hint whose address copies itself
   when tapped (`CopyText`). Its copy never mentions ordering.
 - Prices show once the shop is Open (or earlier with `showPrices` in Site settings).
-- The store at `/collection` shows the Pocket Power box alone, as the brand asked: its card (photo,
-  name, price) leads to the box's page, with the tiles' hover (pointer cursor and soft shade) but the
+- The store at `/collection` shows the Pocket Power box and the ebook, side by side from `md` and one
+  under the other on phones, each with its own pine Checkout (centred, at most Pay Now's 320px): the box's is `BuyNow`, the ebook's opens the
+  bookstore's form (`/bookstore#book-form`). Both photos take the cover's 2:3 shape, so the cover fills its frame
+  uncropped and the box's photo loses only its side margins; both have rounded corners (`photo-round`). The ebook's card is named by the bookstore's
+  `storeName` ("eBook: Dress Classy Without Guessing"), falling back to the book's title. The box's card (photo, name, price) leads to the box's page, with the tiles' hover (pointer cursor and soft shade) but the
   tile hint held at the photo's centre rather than following the mouse, as the brand asked, and `BuyNow` sits under it. No grid, filters or tile sizes. Every Shop Now (header, menu) goes there; the home page's Buy Pocket Power goes to the
   box's page. The ten squares keep their own pages (from search, articles and the box's family), and
   a square's page keeps "More from Pocket Power". The brand removed the fila (a Yoruba
@@ -164,13 +179,13 @@ here. This site has no dark mode, no backend and no dashboard.
   (Buy Pocket Power on the home page). Bronze on linen reads at only 2.8:1, so it suits large headline
   accents; the brand chose it for small text too (the dates on the World page) over a darker bronze.
 - Header: below `lg`, on every page, the logo sits left and the hamburger far right, level with it, with the
-  cart's bag just left of the hamburger once it holds something. There is no floating bar: the brand removed
+  cart's bag just left of the hamburger once it holds something; the hamburger is drawn at 32px, its lines ending on the gutter. There is no floating bar: the brand removed
   the glass dock that held Menu, Shop Now, cart and Search, so below `lg` Search and Shop Now are reached
   from the menu. From `lg`, Menu sits left, the logo centred, and Search then Shop Now right; from `xl` the
   menu's links replace the Menu button (there is no room before that). Beyond the pill buttons, only the home
   hero card (rounded corners) breaks the square, shadow-free rule.
 - The menu (phones up to `xl`) is a full-screen carbon overlay with linen logo and items, centred both
-  ways: About Us, Learn RISE, Articles, Bookstore, Orders and Enquiries (`menuLinks`), then a bronze Shop Now
+  ways: About Us, Learn RISE, Articles, Orders and Enquiries (`menuLinks`, also the header's links from `xl`), then a bronze Shop Now
   button with carbon text, and nothing under it (the brand removed the social icons). While it
   is open the page's edges and theme colour turn carbon so the browser's bars match (iOS Safari keeps
   its top strip linen).
@@ -209,7 +224,7 @@ here. This site has no dark mode, no backend and no dashboard.
   at the description's width and went back), and the
   headline and description sit further in, three gutters from the card's edge; at every width the
   description runs in four lines, as the brand asked: "If you're here, dressing classy" / "probably feels like guesswork." / "You're not alone. It's hard, but" / "I can guide you."; on phones it scales with the card, about 11% smaller than before at the brand's request, so its longest line never runs past the headline's right edge; it is set at 1.25 leading, tighter than other copy), on phones the headline scales with the card and fills each line before breaking, so it always reads "Dress classy without / guessing. With the RISE / framework." (it is only width-capped from `md`), RISE is underlined (pine would sink into carbon), "Dress classy without guessing." is bronze, and the
-  button (Get Ebook, to the bookstore) is a bronze pill.
+  button (Get eBook, to the bookstore) is a bronze pill.
   Under it, in a dark liquid-glass panel as wide as the button, with the hero card's corner radius (`glass-dark`), R I S E and their words (Rhythm, Interest, Structure, Entirety) light up letter by letter in
   one continuous wave, capital then word, like synced lyrics (CSS only; static under `still`).
   From `md` the photo is pinned to the card's left half at full height.

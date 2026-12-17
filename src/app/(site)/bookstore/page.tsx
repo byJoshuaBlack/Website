@@ -44,7 +44,6 @@ export default async function BookstorePage() {
   const accordion: AccordionItem[] = [
     ...(book.contents.length > 0 ? [{ title: page.contentsTitle, content: <Bullets items={book.contents} />, open: true }] : []),
     ...(book.details.length > 0 ? [{ title: page.detailsTitle, content: <Bullets items={book.details} /> }] : []),
-    { title: page.orderingTitle, content: <p>{page.ordering}</p> },
   ];
 
   const form = (
@@ -77,15 +76,19 @@ export default async function BookstorePage() {
         />
 
         <section aria-labelledby="book-title" className="gutter pb-16 pt-8 lg:px-16 lg:pb-24 lg:pt-16 xl:px-24">
-          <h1 id="book-title" className="heading-lg">
+          {/* The brand asked for no visible title or subtitle here; screen readers and search engines still get the title. */}
+          <h1 id="book-title" className="sr-only">
             {book.title}
           </h1>
-          {book.subtitle && <p className="copy-lg mt-3 max-w-md">{book.subtitle}</p>}
-          <p className="mt-5 text-label">
+          <p className="text-label">
             {book.price ? `${formatPrice(book.price)} · ` : ""}
             <span className="text-mute">{page.format}</span>
           </p>
-          <p className="copy mt-5 max-w-md text-mute">{book.summary}</p>
+          <div className="copy mt-5 max-w-md space-y-4 text-mute">
+            {(book.intro.length ? book.intro : [book.summary]).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
 
           <div className="mt-10 max-w-sm">
             {book.onSale ? form : <AdminOnly fallback={<StoreNotice status={page.offSale} />}>{form}</AdminOnly>}
@@ -94,12 +97,7 @@ export default async function BookstorePage() {
           <div className="mt-12 max-w-md">
             <Accordion items={accordion} />
           </div>
-          <div className="copy mt-6 max-w-md space-y-4 text-mute">
-            {book.description.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          <div className="mt-10 max-w-sm">
+          <div className="mt-10 max-w-sm lg:mt-0">
             {book.onSale ? <PayAtEnd label={page.payLabel} /> : <AdminOnly fallback={null}><PayAtEnd label={page.payLabel} /></AdminOnly>}
           </div>
         </section>

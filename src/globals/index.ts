@@ -414,6 +414,12 @@ const Checkout = page(
           { name: "payLabel", label: "Pay button", type: "text", required: true },
         ],
       },
+      {
+        name: "buyLabel",
+        label: "Buy button on product pages",
+        type: "text",
+        admin: { description: "Leave empty to use the button beside the quantity." },
+      },
       { name: "intro", type: "textarea" },
       {
         type: "row",
@@ -532,11 +538,18 @@ const Bookstore = page(
         fields: [
           { name: "contentsTitle", label: "What's inside title", type: "text", required: true },
           { name: "detailsTitle", label: "Format & delivery title", type: "text", required: true },
-          { name: "orderingTitle", label: "Ordering title", type: "text", required: true },
+          // The brand removed the Ordering section; kept, hidden, so the columns stay.
+          { name: "orderingTitle", label: "Ordering title", type: "text", required: true, admin: { hidden: true } },
         ],
       },
-      { name: "ordering", type: "textarea", required: true },
+      { name: "ordering", type: "textarea", required: true, admin: { hidden: true } },
       { name: "cardLink", label: "Link on the ebook's card", type: "text", required: true },
+      {
+        name: "storeName",
+        label: "Name on the store's card",
+        type: "text",
+        admin: { description: "Shown on the Shop Now page. Leave empty to use the book's title." },
+      },
     ]),
     group("link", "Download link", [
       {

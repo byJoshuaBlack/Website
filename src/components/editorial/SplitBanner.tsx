@@ -55,7 +55,7 @@ export function SplitBanner({
   const colours = tones[tone];
   const Heading = level;
   const photos = Array.isArray(picture) ? picture : [picture];
-  const rounded = inset && "md:rounded-2xl md:[clip-path:inset(0_round_1rem)]";
+  const rounded = inset && "md:photo-round";
 
   const paint = (line: string) => {
     if (!highlight || !line.includes(highlight)) return line;

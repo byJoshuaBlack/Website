@@ -150,7 +150,7 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
           </HomeLink>
 
           {/* Below lg the cart, once it holds something, and the menu sit at the right. */}
-          <div className="-mr-3 flex items-center max-md:on-home:text-ink lg:hidden">
+          <div className="-mr-2.5 flex items-center max-md:on-home:text-ink lg:hidden">
             {inCart > 0 && (
               <Link
                 href="/checkout"
@@ -165,7 +165,7 @@ export function SiteNav({ menuLinks, searchIndex, suggestions, shop, cartLabel }
               </Link>
             )}
             <button type="button" onClick={openMenu} aria-haspopup="dialog" aria-label="Open menu" className="grid size-11 place-items-center">
-              <Icon name="menu" size={24} />
+              <Icon name="menu" size={32} />
             </button>
           </div>
 

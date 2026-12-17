@@ -31,8 +31,20 @@ export const Books: CollectionConfig = {
       ],
     },
     { name: "subtitle", type: "text", maxLength: 120 },
-    { name: "summary", type: "textarea", required: true, maxLength: 240 },
-    lines("description", { long: true, minRows: 1, label: "Description paragraphs" }),
+    {
+      name: "summary",
+      type: "textarea",
+      required: true,
+      maxLength: 240,
+      admin: { description: "For search engines and link previews; shown on the page only when there is no introduction." },
+    },
+    lines("intro", {
+      long: true,
+      label: "Introduction paragraphs",
+      description: "Under the price on the bookstore page.",
+    }),
+    // No longer shown: the brand removed the text under the sections. Kept so the column stays.
+    { ...lines("description", { long: true, label: "Description paragraphs" }), admin: { hidden: true } },
     lines("contents", { label: "What's inside", description: "One line per chapter or part." }),
     lines("details", { label: "Format & delivery" }),
     image("cover", { label: "Cover" }),
