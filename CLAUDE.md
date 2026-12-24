@@ -57,8 +57,8 @@ here. This site has no dark mode, no backend and no dashboard.
   Paystack adds `trxref` and `reference` to the return address, so the site's callback carries none.
 - The bookstore (`/bookstore`, left out of the menu at the brand's request; reached from Get eBook, the
   articles' cards and search) sells the ebook *Dress Classy Without
-  Guessing* (₦10,000, shown after ₦15,000 struck through: the book's `wasPrice`, drawn by `Price` wherever
-  its price shows) on its own `onSale` switch, not Shop settings' status. Books, Book files and
+  Guessing* (₦10,000, shown alone: the brand removed the ₦15,000 struck through before it; the book's
+  `wasPrice`, drawn by `Price`, stays empty) on its own `onSale` switch, not Shop settings' status. Books, Book files and
   eBook orders live under Shop; the page shows the first published book, and every
   article ends with its card (`BookCard`) and, under it rather than inside, a pine Get eBook button, both as wide as Pay Now on phones and centred together; the Pocket Power page
   carries the same card with Get eBook as a text link. A book's old `articles` field is hidden. The cover fills its side of the page edge to edge, its column taking the cover's 2:3
