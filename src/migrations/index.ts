@@ -35,6 +35,7 @@ import * as migration_20261217_195000_book_was_price from './20261217_195000_boo
 import * as migration_20261217_200000_pocket_power_description from './20261217_200000_pocket_power_description';
 import * as migration_20261217_210000_ebook_spelling from './20261217_210000_ebook_spelling';
 import * as migration_20261217_220000_ebook_discount_and_menu from './20261217_220000_ebook_discount_and_menu';
+import * as migration_20261224_100000_ebook_single_price from './20261224_100000_ebook_single_price';
 
 export const migrations = [
   {
@@ -221,5 +222,10 @@ export const migrations = [
     up: migration_20261217_220000_ebook_discount_and_menu.up,
     down: migration_20261217_220000_ebook_discount_and_menu.down,
     name: '20261217_220000_ebook_discount_and_menu',
+  },
+  {
+    up: migration_20261224_100000_ebook_single_price.up,
+    down: migration_20261224_100000_ebook_single_price.down,
+    name: '20261224_100000_ebook_single_price',
   },
 ];
